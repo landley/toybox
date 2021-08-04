@@ -2621,7 +2621,7 @@ barf:
           oo = 0;
         }
 
-        // Skip trailing seperator (combining whitespace)
+        // Skip trailing separator (combining whitespace)
         kk = 0;
         while ((jj = utf8chr(ss, TT.ff->ifs, &ll))) {
           if (!iswspace(jj) && kk++) break;
@@ -4337,7 +4337,7 @@ if (DEBUG) dprintf(2, "%d s=%s ss=%s ctl=%s type=%d pl=%p ff=%p\n", getpid(), (T
           if (*s == 's') for (i = 0; i<TT.ff->blk->farg.c; i++)
             dprintf(2, "%ld) %s\n", i+1, TT.ff->blk->farg.v[i]);
 
-        // TODO: bash man page says it performs <(process substituion) here?!?
+        // TODO: bash man page says it performs <(process substitution) here?!?
         } else if (!strcmp(s, "case")) {
           if (!(TT.ff->blk->fvar = expand_one_arg(ss, NO_NULL))) break;
           if (ss != TT.ff->blk->fvar)

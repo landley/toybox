@@ -1,6 +1,6 @@
 <h2>How mount actually works</h2>
 
-<p>The <a href=https://landley.net/toybox/help.html#mount>mount comand</a>
+<p>The <a href=https://landley.net/toybox/help.html#mount>mount command</a>
 calls the <a href=https://man7.org/linux/man-pages/man2/mount.2.html>mount
 system call</a>, which has five arguments:</p>
 
@@ -74,7 +74,7 @@ on the fly.</p>
 <p>This kind of filesystem driver acts as a lens to look at a block device
 through. The source argument for block backed filesystems is a path to a
 block device (such as "/dev/hda1") which stores the contents of the
-filesystem in a fixed length block of sequential storage, with a seperate
+filesystem in a fixed length block of sequential storage, with a separate
 driver providing that block device.</p>
 
 <p>Block backed filesystems are the "conventional" filesystem type most people

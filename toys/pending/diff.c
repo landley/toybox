@@ -137,7 +137,7 @@ static struct candidate *new_candidate(int i, int j, struct candidate *prev)
  *  2.b. if s = k (fence reached move it further) do K[k + 2] = K[k + 1], k++
  * 3. if E[p].last true break i.e we have reached at the end of an equiv class
  *    else p = p + 1 //keep traversing the equiv class.
- * 4. K[r] = c //Save the sucessfully filled k-candidate.
+ * 4. K[r] = c //Save the successfully filled k-candidate.
  */
 static void do_merge(struct candidate **K, int *k, int i,
     struct v_vector *E, int p)
@@ -219,13 +219,13 @@ int bcomp(void *a, void *b)
 /*  file[0] corresponds file 1 and file[1] correspond file 2.
  * 1. calc hashes for both the files and store them in vector(v[0], v[1])
  * 2. sort file[1] with hash as primary and serial as sec. key
- * 3. Form the equivalance class of file[1] stored in e vector. It lists all the equivalence
+ * 3. Form the equivalence class of file[1] stored in e vector. It lists all the equivalence
  *    classes of lines in file[1], with e.last = true on the last element of each class.
  *    The elements are ordered by serial within classes.
  * 4. Form the p vector stored in  p_vector. p_vector[i], if non-zero, now points in e vector
  *    to the beginning of the equiv class of lines in file[1] equivalent to line
  *    i in file[0].
- * 5. Form the k-candidates as discribed in do_merge.
+ * 5. Form the k-candidates as described in do_merge.
  * 6. Create a vector J[i] = j, such that i'th line in file[0] is j'th line of
  *    file[1], i.e J comprises LCS
  */

@@ -20,7 +20,7 @@
 <li><a href=#yocto>Yocto</a></li>
 <li><a href=#fhs>Filesystem Hierachy Standard</a></li>
 <li><a href=#buildroot>buildroot</a></li>
-<li>Miscelaneous: <a href=#klibc>klibc</a>, <a href=#glibc>glibc</a>,
+<li>Miscellaneous: <a href=#klibc>klibc</a>, <a href=#glibc>glibc</a>,
 <a href=#sash>sash</a>, <a href=#sbase>sbase</a>,
 <a href=#uclinux>uclinux</a>...</li>
 <li><a href=#packages>Other Packages</a></li>
@@ -251,7 +251,7 @@ tar umount useradd userdel usermod xargs zcat
 </b></blockquote>
 
 <p>Where posix specifies one of those commands, LSB's deltas tended to be
-accomodations for broken tool versions which weren't up to date with the
+accommodations for broken tool versions which weren't up to date with the
 standard yet. (See <a href=http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/more.html>more</a> and <a href=http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/xargs.html>xargs</a>
 for examples.)</p>
 
@@ -857,7 +857,7 @@ non-configurable iconv now that utf8+unicode exist.</li>
 <li><b>getconf</b> is a posix utility which displays several variables from 
 unistd.h; it probably belongs in the development toolchain.</li>
 <li><b>getent</b> handles retrieving entries from passwd-style databases
-(in a rather lame way) and is trivially replacable by grep.</li>
+(in a rather lame way) and is trivially replaceable by grep.</li>
 <li><b>locale</b> was discussed under <a href=#susv4>posix</a>.</li>
 <li><b>localedef</b> compiles locale definitions, which musl currently does not use.</li>
 <li><b>mtrace</b> is a perl script to use the malloc debugging that glibc has built-in;
@@ -875,7 +875,7 @@ standards body's database like glibc does, these are of no interest,
 but for completeness:</p>
 
 <ul>
-<li><b>tzselect</b> outputs a TZ variable correponding to user input. 
+<li><b>tzselect</b> outputs a TZ variable corresponding to user input.
 The documentation does not indicate how to use it in a script, but it seems
 that Debian may have done so.</li>
 <li><b>zdump</b> prints current time in each of several timezones, optionally
@@ -1176,7 +1176,7 @@ proggy" in uclinux's kconfig (as opposed to clamsmtp and smtpclient and
 so on), this gettyd isn't a generic version but specifically a
 hardwired ppp dialin utility, mgetty isn't a generic version but is combined
 with "sendfax", hostap is an intersil prism driver, wlan-ng is also an
-intersil prism dirver, null is a program to intentionally dereference a
+intersil prism driver, null is a program to intentionally dereference a
 null pointer (in case you needed one), iso_client is a
 "Demo Application for the USB Device Driver", kendin-config is
 "for configuring the Micrel Kendin KS8995M over QSPI", speedtouch configures
