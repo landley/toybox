@@ -4,9 +4,7 @@
  *
  * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/split.html
  *
- * Standard does not cover:
- * - should splitting an empty file produce an empty outfile? (Went with "no".)
- * - permissions on output file
+ * Standard does not cover permissions on output file
 
 USE_SPLIT(NEWTOY(split, ">2a#<1=2>9b#<1l#<1n#<1[!bl][!bn][!ln]", TOYFLAG_USR|TOYFLAG_BIN))
 
@@ -38,7 +36,7 @@ static void do_split(int infd, char *in)
 {
   unsigned long bytesleft, linesleft, filenum, len, pos;
   int outfd = -1;
-  struct stat st;
+  struct stat st, st2;
 
   // posix doesn't cover permissions on output file, so copy input (or 0777)
   st.st_mode = 0777;
@@ -69,7 +67,9 @@ static void do_split(int infd, char *in)
       bytesleft = TT.b + ((filenum == TT.n) ? st.st_size%TT.n : 0);
       linesleft = TT.l;
       xclose(outfd);
-      outfd = xcreate(TT.outfile, O_RDWR|O_CREAT|O_TRUNC, st.st_mode & 0777);
+      outfd = xcreate(TT.outfile, O_RDWR|O_CREAT, st.st_mode & 0777);
+      if (fstat(outfd, &st2) || (st.st_dev==st2.st_dev && st.st_ino==st2.st_ino)
+        || ftruncate(outfd, 0)) error_exit("'%s'='%s'", TT.outfile, in);
     }
 
     // Write next chunk of output.

@@ -29,7 +29,12 @@ testing "reassembly" \
   "yes\n" "" ""
 rm -f file whang* reassembled
 
-testing "-n" "split -n 3 input; md5sum xaa xab xac" \
+testing "-n" "echo ensure truncation>xab;split -n 3 input;md5sum xaa xab xac" \
   "494bb8fb423bfa1a5fd66dd0b98f866d  xaa\n449acfdbc692780de30a2df05c5d32aa  xab\n15ab4be57aebe9a1e445195d5094036c  xac\n" \
   "$(seq 1 10000)" ""
+rm -f x*
+
+seq 1 12345 > xab
+testing 'collision' 'split -b 100 2>/dev/null || cmp xaa <(head -c 100) && cmp xab <(seq 1 12345) && [ ! -e xac ] && echo yes' 'yes\n' '' ''
+rm -f xaa xab
 
