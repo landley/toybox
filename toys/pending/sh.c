@@ -2029,16 +2029,16 @@ static int get_prompt(char *buf, int blen, char *prompt)
     // Ignore bash's "nonprintable" hack; query our cursor position instead.
     else if (cc=='[' || cc==']') continue;
     else if (cc=='$') *pp++ = getuid() ? '$' : '#';
-    else if (strchr("DdtT@A", cc)) {
+    else if (1+(ll = stridx("DdtT@A", cc))) {
       char *end, *fmt = (char *[]){0, "%a %b %d", "%H:%M:%S", "%I:%M:%S",
-        "%I:%M %p", "%R"}[stridx("dtT@A", cc)];
+        "%I:%M %p", "%R"}[ll];
       time_t tt = time(0);
 
       if (!fmt) {
         // todo: slashcopy? Would allow escaped \} but can't handle missing }
         if (*prompt!='{' || !(end = strchr(prompt+1, '}'))) *pp++ = cc;
         else {
-          if (end==prompt+1) fmt = "%X";
+          if (end==++prompt) fmt = "%X";
           else fmt = xstrndup(prompt, end-prompt);
           prompt = end+1;
         }

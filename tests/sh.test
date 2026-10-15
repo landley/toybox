@@ -293,7 +293,7 @@ tst '${x,y}' 'x=BBB; echo ${x,B}' 'bBB\n'
 tst '${x,,y}' 'x=POTATO; echo ${x,,} ${x,,?} ${x,,*} ${x,,T}' \
   'potato potato potato POtAtO\n'
 
-# TODO: dDtT@A vV w !# []
+# We skipped testing @P \v\V TODO: !# command history
 # Some of these tests are up top because root or container access needed
 tst '${x@P} \j jobs' 'x="-\\j-";echo ${x@P};sleep .5 & echo ${x@P}' '-0-\n-1-\n'
 tst '${x@P} \x\a\e\n\r\\' 'x="\\x\\a\\e\\n\\r\\\\"; echo -n "${x@P}"' \
@@ -305,6 +305,21 @@ tst '${x@P} \u' 'x=\\u; echo "${x@P}"' "$(whoami)\n"
 tst '${x@P} \W' 'x=\\W; echo "${x@P}"' "$(basename $PWD)\n"
 tst '${x@P} \w' 'HOME=/one PWD=/one/two x=\\w; echo "${x@P}"' '~/two\n'
 tst '${x@P} \W is strrchr not basename' 'PWD=/one/two/ x=\\W;echo "${x@P}"' '\n'
+tst '${x@P} \[\] ignored' 'x=a\\[b\\]c; echo "${x@P}"' 'abc\n'
+
+# Try twice in case clock advances to a new second partway through.
+# note: this avoids bash prompting turns \n into \r\n when using readline.
+cat > datest.sh << 'EOF'
+for i in one two; do
+  dd="$(date +$'D=%s\nd=%a %b %d\nt=%T\nT=%I:%M:%S\n@=%I:%M %p\nA=%H:%M')"
+  xx=D=\\D{%s}\\nd=\\d\\nt=\\t\\nT=\\T\\n@=\\@\\nA=\\A xx="${xx@P}"
+  diff="$(diff -u <(echo "$dd") <(echo "$xx"))"
+  [ -z "$diff" ] && break
+  [ $i = two ] && echo "$diff"
+done
+EOF
+tst '${x@P} \DdtT@A' 'source datest.sh 2>&1 && echo yes' 'yes\n'
+rm datest.sh
 
 # UuLQEPAKak *@
 #              // Of COURSE unicode case switch can change utf8 encoding length
