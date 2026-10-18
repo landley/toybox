@@ -1003,7 +1003,7 @@ static int utf8chr(char *wc, char *chrs, int *len)
 static void cache_ifs(char *s, struct sh_fcall *ff)
 {
   if (strstart(&s, "IFS="))
-    do ff->ifs = s; while ((ff = ff->next) != TT.ff->prev);
+    do ff->ifs = s; while ((ff = ff->prev) != TT.ff->prev);
 }
 
 // declare -aAilnrux
