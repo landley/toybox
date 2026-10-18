@@ -3157,7 +3157,7 @@ static void sh_exec(char **argv)
     free(aa.v);
   }
 
-  sherror_msg("%s", *argv);
+  sherror_msg("%s: %s", *argv, strerror(ss ? errno : ENOENT));
   if (!TT.isexec) _exit(127);
   llist_traverse(sl, free);
 }
