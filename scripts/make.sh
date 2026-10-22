@@ -253,7 +253,7 @@ if [ -n "$NOSTRIP" ] ||
 then
   [ -z "$NOSTRIP" ] && echo "strip failed, using unstripped"
   rm -f "$OUTNAME" &&
-  cp "$UNSTRIPPED" "$OUTNAME" || exit 1
+  ln -f "$UNSTRIPPED" "$OUTNAME" || exit 1
 fi
 
 # Remove write bit set so buggy installs (like bzip's) don't overwrite the
