@@ -74,7 +74,7 @@ int draw_str(char *start, int width)
 // Return utf8 columns
 int utf8len(char *str)
 {
-  return crunch_str(&str, INT_MAX, 0, 0, crunch_rev_escape);
+  return crunch_str(&str, INT_MAX, 0, 0, crunch_escape);
 }
 
 // Return bytes used by (up to) this many columns

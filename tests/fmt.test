@@ -30,5 +30,6 @@ testing "matched tab indent" "fmt" "\thello world\n" "" "\thello\n\tworld"
 toyonly testing "matched tab/space" "fmt" '        hello world\n' "" \
   "        hello\n\tworld"
 testing "matched space/tab" "fmt" "\thello world\n" ""  "\thello\n        world"
+testing "nonprintable" "fmt" "a\001b\n" "" "a\001b\n"
 
 rm en.txt kr.txt
