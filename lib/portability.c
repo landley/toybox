@@ -267,6 +267,16 @@ int xnotify_wait(struct xnotify *not, char **path)
 
 #ifdef __APPLE__
 
+int posix_fadvise(int fd, off_t offset, off_t len, int advice)
+{
+  if (advice != POSIX_FADV_WILLNEED) return ENOSYS;
+  else if (fcntl(fd, F_RDADVISE,
+           &(struct radvisory){.ra_offset = 0, .ra_count = INT_MAX}))
+    if (errno!=EFBIG) return errno;
+
+  return 0;
+}
+
 ssize_t xattr_get(const char *path, const char *name, void *value, size_t size)
 {
   return getxattr(path, name, value, size, 0, 0);

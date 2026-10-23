@@ -213,8 +213,10 @@ ssize_t xattr_fset(int, const char*, const void*, size_t, int);
 
 #if defined(__APPLE__)
 // macOS doesn't have these functions, but we can fake them.
-int mknodat(int, const char*, mode_t, dev_t);
+int mknodat(int, const char *, mode_t, dev_t);
 int posix_fallocate(int, off_t, off_t);
+int posix_fadvise(int fd, off_t offset, off_t len, int advice);
+#define POSIX_FADV_WILLNEED 3
 
 // macOS keeps newlocale(3) in the non-POSIX <xlocale.h> rather than <locale.h>.
 #include <xlocale.h>
