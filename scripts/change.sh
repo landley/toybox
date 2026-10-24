@@ -12,6 +12,7 @@ mkdir -p "$PREFIX" || exit 1
 # Build all the commands standalone
 for i in $("$UNSTRIPPED"/instlist)
 do
+  [ "$i" == "[" ] && continue # TODO
   echo -n " $i" &&
   scripts/single.sh $i &>$PREFIX/${i}.bad &&
     rm $PREFIX/${i}.bad || echo -n '*'

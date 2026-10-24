@@ -13,7 +13,7 @@ source scripts/portability.sh
 export KCONFIG_CONFIG
 if [ ! -e ${KCONFIG_CONFIG:=.config} ]
 then
-  KCONFIG_CONFIG=.singleconfig make defconfig
+  KCONFIG_CONFIG=.singleconfig scripts/genconfig -d
 else
   # Force dependencies to rebuild headers if we build multiplexer after this.
   touch "$KCONFIG_CONFIG"
@@ -33,7 +33,7 @@ do
   fi
   TOYFILE="${NEWTOY/:*/}"
 
-  make allnoconfig > /dev/null || exit 1
+  scripts/genconfig.sh -n || exit 1
 
   # For the shell pull in MAYFORK commands from other source files as builtins.
   unset DEPENDS MPDEL
@@ -51,7 +51,7 @@ do
   DEPENDS="$({ echo $DEPENDS $GLOBDEP; $SED -n "/^config *$i"'$/,/^$/{s/^[ \t]*depends on //;T;s/[!][A-Z0-9_]*//g;s/ *&& */|/g;p}' $TOYFILE;}| xargs | tr ' ' '|')"
   NAME=$(echo $i | tr a-z- A-Z_)
   $SED -ri -e "$MPDEL" \
-    -e "s/# (CONFIG_($NAME|${NAME}_.*${DEPENDS:+|$DEPENDS})) is not set/\1=y/" \
+    -e "s/# (CONFIG_($NAME${DEPENDS:+|$DEPENDS})) is not set/\1=y/" \
     "$KCONFIG_CONFIG" || exit 1
 
   export OUTNAME="$PREFIX$i"

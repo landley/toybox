@@ -22,11 +22,7 @@ struct {char *name; int flags;} toy_list[] = {
 #undef NEWTOY
 #undef OLDTOY
 #define NEWTOY(name,opt,flags) HELP_##name "\0"
-#if CFG_TOYBOX
-#define OLDTOY(name,oldname,flags) "\xff" #oldname "\0"
-#else
-#define OLDTOY(name, oldname, flags) HELP_##oldname "\0"
-#endif
+#define OLDTOY(name,oldname,flags) USE_TOYBOX("\xff" #oldname)SKIP_TOYBOX(HELP_##oldname) "\0"
 
 #include "generated/help.h"
 static char help_data[] =
