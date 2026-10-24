@@ -462,10 +462,7 @@ char *chomp(char *s)
 
 int unescape(char c)
 {
-  char *from = "\\abefnrtv", *to = "\\\a\b\e\f\n\r\t\v";
-  int idx = stridx(from, c);
-
-  return (idx == -1) ? 0 : to[idx];
+  return "\0\\\a\b\e\f\n\r\t\v"[1+stridx("\\abefnrtv", c)];
 }
 
 // parse next character advancing pointer. echo requires leading 0 in octal esc
