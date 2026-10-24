@@ -1,5 +1,5 @@
 make distclean defconfig tests
-scripts/recreate-prereq.sh
+scripts/prereq/recreate.sh
 news.html - release notes
 Update version in toys.h and www/header.html
   - git commit toys.h www/news.html www/header.html
