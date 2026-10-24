@@ -1,5 +1,10 @@
 #!/bin/bash
 
+COMMIT="$(git tag --contains HEAD)"
+
+[ -z "$COMMIT" ] && echo not tagged && exit 1
+git archive --prefix=toybox-$COMMIT/ $COMMIT | gzip -9 > toybox-$COMMIT.tar.gz
+
 # tar up completed system images to send to website, with READMEs
 
 rm -f root/toybox-* root/*.tgz
@@ -33,6 +38,9 @@ See https://landley.net/toybox/faq.html#mkroot for details.
 
 Built from mkroot $(git describe --tags), and Linux $KVERS with patches in linux-patches/
 EOF
+
+(sha256sum toybox-$COMMIT.tar.gz && cd root && sha256sum toybox-* *.tgz) | \
+  tee $COMMIT.sha256sum
 
 if [ $# -eq 2 ]
 then
