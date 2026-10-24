@@ -35,7 +35,12 @@ genconfig()
     do
       # Grab the config block for Config.in
       echo "# $i"
-      $SED -n '/^\*\//q;/^config [A-Z]/,$p' $i || return 1
+      $SED -n '/^\*\//q;/^config [A-Z]/,$p' $i &&
+      # add OLDTOY boilerplate config entries
+      $SED -n 's/^USE_.*(OLDTOY(\([a-z][^,-]*\), *\([^,]*\).*/\1 \2/p' $i | \
+        tr a-z A-Z | while read a b; do
+          printf "\nconfig $a\n  bool\n  default y\n  depends on $b\n" || exit 1
+        done
       echo
     done
 

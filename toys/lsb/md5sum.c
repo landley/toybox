@@ -36,36 +36,6 @@ config MD5SUM
     -b	Brief (hash only, no filename)
     -c	Check each line of each FILE is the same hash+filename we'd output
     -s	No output, exit status 0 if all hashes match, 1 otherwise
-
-config SHA1SUM
-  bool "sha1sum"
-  default y
-  help
-    See md5sum
-
-config SHA224SUM
-  bool "sha224sum"
-  default y
-  help
-    See md5sum
-
-config SHA256SUM
-  bool "sha256sum"
-  default y
-  help
-    See md5sum
-
-config SHA384SUM
-  bool "sha384sum"
-  default y
-  help
-    See md5sum
-
-config SHA512SUM
-  bool "sha512sum"
-  default y
-  help
-    See md5sum
 */
 
 #define FORCE_FLAGS

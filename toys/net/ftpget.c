@@ -16,7 +16,7 @@ config FTPGET
   help
     usage: ftpget [-cvgslLmMdD] [-P PORT] [-p PASSWORD] [-u USER] HOST [LOCAL] REMOTE
 
-    Talk to ftp server. By default get REMOTE file via passive anonymous
+    Talk to ftp server. By default get/put REMOTE file via passive anonymous
     transfer, optionally saving under a LOCAL name. Can also send, list, etc.
 
     -c	Continue partial transfer
@@ -34,12 +34,6 @@ config FTPGET
     -m	Move file on server from LOCAL to REMOTE
     -M	mkdir
     -s	Send file
-
-config FTPPUT
-  bool "ftpput"
-  default y
-  help
-    An ftpget that defaults to -s instead of -g
 */
 
 #define FOR_ftpget

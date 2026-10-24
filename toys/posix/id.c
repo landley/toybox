@@ -41,14 +41,6 @@ config LOGNAME
     usage: logname
 
     Print the current user name.
-
-config WHOAMI
-  bool "whoami"
-  default y
-  help
-    usage: whoami
-
-    Print the current user name.
 */
 
 #define FOR_id

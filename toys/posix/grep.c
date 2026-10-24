@@ -45,16 +45,6 @@ config GREP
     output prefix (default: filename if checking more than 1 file)
     -H  force filename           -b  byte offset of match
     -h  hide filename            -n  line number of match
-
-config EGREP
-  bool
-  default y
-  depends on GREP
-
-config FGREP
-  bool
-  default y
-  depends on GREP
 */
 
 #define FOR_grep

@@ -23,12 +23,6 @@ config CHGRP
     -L	With -R change target of symlink, follow all symlinks
     -P	With -R change symlink, do not follow symlinks (default)
     -v	Verbose
-
-config CHOWN
-  bool "chown"
-  default y
-  help
-    see: chgrp
 */
 
 #define FOR_chgrp
