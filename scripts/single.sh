@@ -23,7 +23,6 @@ KCONFIG_CONFIG=.singleconfig
 
 for i in "$@"
 do
-  echo -n "$i:"
   NEWTOY="$(egrep -H "TOY[(]($i)[ ,]" toys/*/*.c)"
 
   if [ -z "$NEWTOY" ]
