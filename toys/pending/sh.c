@@ -2249,7 +2249,7 @@ static int expand_arg_nobrace(struct sh_arg *arg, char *str, unsigned flags,
     } else if (cc == '$') {
       cc = *(ss = str+ii++);
       if (cc=='\'') {
-        for (s = str+ii; *s != '\''; oo += wcrtomb(new+oo, unescape2(&s, 0),0));
+        for (s = str+ii; *s != '\''; oo+= unescape2(new+oo, &s, 0));
         ii = s-str+1;
 
         continue;

@@ -33,27 +33,15 @@ config ECHO
 
 void echo_main(void)
 {
-  int i = 0;
   char *arg, *c, out[8];
+  int i;
 
-  while ((arg = toys.optargs[i])) {
-    if (i++) putchar(' ');
-
-    // Should we output arg verbatim?
-
-    if (!FLAG(e)) {
-      xprintf("%s", arg);
-      continue;
-    }
-
-    // Handle -e
-
-    for (c = arg; *c; ) {
-      unsigned u;
-
+  for (i = 0; (arg = toys.optargs[i]); i++) {
+    if (i) putchar(' ');
+    if (!FLAG(e)) xprintf("%s", arg);
+    else for (c = arg; *c; ) {
       if (*c == '\\' && c[1] == 'c') return;
-      if ((u = unescape2(&c, 1))<128) putchar(u);
-      else printf("%.*s", (int)wcrtomb(out, u, 0), out);
+      fwrite(out, unescape2(out, &c, 1), 1, stdout);
     }
   }
 

@@ -604,11 +604,8 @@ static int do_find(struct dirtree *new)
         if (check) for (fmt = arg; *fmt; fmt++) {
           // Print the parts that aren't escapes
           if (*fmt == '\\') {
-            unsigned u;
-
             if (fmt[1] == 'c') break;
-            if ((u = unescape2(&fmt, 0))<128) putchar(u);
-            else printf("%.*s", (int)wcrtomb(buf, u, 0), buf);
+            fwrite(buf, unescape2(buf, &fmt, 0), 1, stdout);
             fmt--;
           } else if (*fmt != '%') putchar(*fmt);
           else if (*++fmt == '%') putchar('%');

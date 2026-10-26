@@ -466,26 +466,31 @@ int unescape(char c)
 }
 
 // parse next character advancing pointer. echo requires leading 0 in octal esc
-int unescape2(char **c, int echo)
+int unescape2(char *out, char **in, int echo)
 {
-  int idx = *((*c)++), i, off;
+  int len = 1, idx = **in, i, off = 0;
+  char *pp[] = {"0%3o%n"+!echo,"x%2x%n","u%4x%n","U%8x%n"};
 
-  if (idx != '\\' || !**c) return idx;
-  if (**c == 'c') return 31&*(++*c);
-  for (i = 0; i<4; i++) {
-    if (sscanf(*c, (char *[]){"0%3o%n"+!echo, "x%2x%n", "u%4x%n", "U%6x%n"}[i],
-        &idx, &off) > 0)
-    {
-      *c += off;
+  if (!(*out = idx)) return 0;
+  ++*in;
+  if (idx!='\\' || !*in) return 1;
+  if ((idx = *((*in)++)) == 'c') *out = 31&*((*in)++);
+  else {
+    for (i = 0; i<4; i++) {
+      if (!sscanf(*in-1, pp[i], &idx, &off) || !off) continue;
+      *in += off-1;
+      if (i<2) *out = idx;
+      else len = wcrtomb(out, idx, 0);
 
-      return idx;
+      break;
+    }
+    if (i==4) {
+      if (-1!=(idx = stridx("\\abeEfnrtv'\"?0", idx)))
+        *out = "\\\a\b\e\e\f\n\r\t\v'\"?"[idx];
+      else --*in;
     }
   }
-
-  if (-1 == (idx = stridx("\\abeEfnrtv'\"?0", **c))) return '\\';
-  ++*c;
-
-  return "\\\a\b\e\e\f\n\r\t\v'\"?"[idx];
+  return len;
 }
 
 // If string ends with suffix return pointer to start of suffix in string,
