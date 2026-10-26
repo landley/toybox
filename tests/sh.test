@@ -183,7 +183,7 @@ tst 'escape makes argument' 'echo \  | wc -c' '2\n'
 tst 'single quote in double' "echo \"'\"" "'\n"
 
 # TODO needs shopt -s extglob progcomp
-$BROKEN shxpect 'empty +() is literal' I$'shopt -s extglob progcomp\n' E$P \
+$BROKEN shxpect 'empty +() is literal' I$'shopt -s extglob progcomp\n' E"$P" \
   I$'echo +()\n' O$'+()\n'
 
 shxpect '$_ preserved on assignment error' I$'true hello; a=1 b=2 c=${}\n' \
@@ -343,6 +343,18 @@ tst '${x,,} lowercase' 'LC_ALL=C.UTF-8 x=ȺȾ; echo "$x ${x,,} expanded without 
   'ȺȾ ⱥⱦ expanded without OOB\n'
 tst '${x,} lowercase' 'LC_ALL=C.UTF-8 x=ȺȾ; echo "$x ${x,} expanded without OOB"' \
   'ȺȾ ⱥȾ expanded without OOB\n'
+
+shxpect '${x@E}1' I'a=\\a\\b\\e\\E\\f\\n\\r\\t\\v\\\\'$'\n' "E$P" \
+  I$'echo -n "${a@E}" | xxd -pc0\n' O$'07081b1b0c0a0d090b5c\n'
+
+shxpect '${x@E}2' I'a=\\\'\''\\\"\\?\\123\\0123,\\xa\\x9a'$'\n' "E$P" \
+  I$'echo -n "${a@E}" | xxd -pc0\n' O$'27223f530a332c0a9a\n'
+
+shxpect '${x@E}3' I'LC_ALL=C.UTF-8 a=\\u9a\\u89ab\\U3\\U1234face'$'\n' "E$P" \
+  I$'echo -n "${a@E}" | xxd -pc0\n' O$'c29ae8a6ab03fc928d8fab8e\n'
+
+#\\\'\\\"\\?\\123\\0123,\\xa\\x9a,\\u9a\\u89ab,\\U3\\U1234face; echo "${a@E}"
+#cat <(echo hello 1>&2)\n' E$'hello\n' E"$P"
 
 mkdir -p abc/def/ghi
 touch www

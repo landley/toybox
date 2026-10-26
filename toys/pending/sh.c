@@ -2536,6 +2536,9 @@ barf:
               memcpy(ss = ifs+yy, toybuf, dd = ll);
             }
             if (cc=='u') break;
+          } else if (cc=='E') {
+            for (s = ifs, xx = 0; *s; jj++) xx += unescape2(ifs+xx, &s, 0);
+            ifs[xx] = 0;
 //          } else if (cc=='Q') {
 //            for (jj = xx = 0; ifs[jj]; jj++) 
 //for (s = str+ii; *s != '\''; oo += wcrtomb(new+oo, unescape2(&s, 0),0));
