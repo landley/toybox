@@ -224,6 +224,7 @@ int utf8towc(unsigned *wc, char *str, unsigned len);
 char *strlower(char *s);
 char *strafter(char *haystack, char *needle);
 char *chomp(char *s);
+int rescape(char c);
 int unescape(char c);
 int unescape2(char *out, char **in, int echo);
 char *strend(char *str, char *suffix);

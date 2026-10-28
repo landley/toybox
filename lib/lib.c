@@ -460,6 +460,13 @@ char *chomp(char *s)
   return s;
 }
 
+// return escape letter that produces a low ascii char, or zero
+int rescape(char c)
+{
+  return "\0\\abefnrtv"[1+stridx("\\\a\b\e\f\n\r\t\v", c)];
+}
+
+// convert char after \ to escaped version, or return 0 if unrecognized
 int unescape(char c)
 {
   return "\0\\\a\b\e\f\n\r\t\v"[1+stridx("\\abefnrtv", c)];

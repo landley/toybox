@@ -74,7 +74,7 @@ GLOBALS(
 // Callback from crunch_str to represent unprintable chars
 static int crunch_qb(FILE *out, int cols, int wc)
 {
-  int len = 1;
+  int len = 1, ii;
   char buf[32];
 
   if (FLAG(q)) *buf = '?';
@@ -84,15 +84,13 @@ static int crunch_qb(FILE *out, int cols, int wc)
     else if ((len = wcrtomb(buf, wc, 0) ) == -1) len = 1;
     if (FLAG(b)) {
       char *to = buf, *from = buf+24;
-      int i, j;
 
       memcpy(from, to, 8);
-      for (i = 0; i<len; i++) {
+      for (ii = 0; ii<len; ii++) {
         *to++ = '\\';
-        if (strchr(TT.escmore, from[i])) *to++ = from[i];
-        else if (-1 != (j = stridx("\\\a\b\e\f\n\r\t\v", from[i])))
-          *to++ = "\\abefnrtv"[j];
-        else to += sprintf(to, "%03o", from[i]);
+        if (strchr(TT.escmore, from[ii])) *to++ = from[ii];
+        else if ((*to = rescape(from[ii]))) to++;
+        else to += sprintf(to, "%03o", from[ii]);
       }
       len = to-buf;
     }

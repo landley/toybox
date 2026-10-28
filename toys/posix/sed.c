@@ -135,7 +135,7 @@ GLOBALS(
   void *restart, *lastregex;
   long nextlen, rememberlen, count;
   int fdout, noeol;
-  unsigned xx, tarxlen, xflags;
+  unsigned tarxlen, xflags;
   char delim, xftype;
 )
 
@@ -406,27 +406,27 @@ static void sed_line(char **pline, long plen)
       str = command->arg1+(char *)command;
       emit(str, strlen(str), 1);
     } else if (c=='l') {
-      int i, x, off;
+      int i, x, tilt, lit, off;
 
-      if (!TT.xx) {
-        terminal_size(&TT.xx, 0);
-        if (!TT.xx) TT.xx = 80;
-        if (TT.xx > sizeof(toybuf)-10) TT.xx = sizeof(toybuf)-10;
-        if (TT.xx > 4) TT.xx -= 4;
-      }
-
-      for (i = off = 0; i<len; i++) {
-        if (off >= TT.xx) {
-          toybuf[off++] = '\\';
-          emit(toybuf, off, 1);
-          off = 0;
+      // Don't use terminal size because stdin usually a pipe or file
+      for (i = off = tilt = 0; i<len; i++) {
+        lit = 0;
+        toybuf[tilt = off++] = '\\';
+        x = rescape(line[i]);
+        if (x && x!='e') toybuf[off++] = x;
+        else if ((x = line[i])<' ' || x>126)
+          off += sprintf(toybuf+off, "%03o", x);
+        else {
+          if (off<70) off--;
+          else lit++;
+          toybuf[off++] = x;
         }
-        x = stridx("\\\a\b\f\r\t\v\n", line[i]);
-        if (x != -1) {
-          toybuf[off++] = '\\';
-          toybuf[off++] = "\\abfrtvn"[x];
-        } else if (line[i] >= ' ') toybuf[off++] = line[i];
-        else off += sprintf(toybuf+off, "\\%03o", line[i]);
+
+        if (off>=70) {
+          emit(toybuf, tilt+1, 1);
+          tilt += lit;
+          memmove(toybuf, toybuf+tilt, off-=tilt);
+        }
       }
       toybuf[off++] = '$';
       emit(toybuf, off, 1);
