@@ -72,11 +72,11 @@ testcmd "-w test 3" "-Cw 3" "a\nb\nc\nd\ne\nf\n" "" ""
 testcmd "-w test 4" "-Cw 4" "a  d\nb  e\nc  f\n" "" ""
 rm -f a b c d e f
 
-touch 'hello world'
-testcmd "default escaping" "" "hello world\n" "" ""
-testcmd "" "-b" 'hello\\ \\rworld\n' "" ""
-testcmd "" "-q" 'hello ?world\n' "" ""
-testcmd "" "-N" 'hello world\n' "" ""
+touch $'hello \rworld\x01\x7f'
+testcmd "default escaping" "" 'hello \rworld\x01\x7f\n' "" ""
+testcmd "" "-b" 'hello\\ \\rworld\\001\\177\n' "" ""
+testcmd "" "-q" 'hello ?world??\n' "" ""
+testcmd "" "-N" 'hello \rworld\x01\x7f\n' "" ""
 # testcmd "" "-qN" 'hello ?world\n' "" "" behaves differently, and ok with it.
 rm hello*
 
