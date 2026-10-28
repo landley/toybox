@@ -136,9 +136,9 @@ testing()
     return 0
   fi
 
-  echo -ne "$3" > "$TESTDIR"/expected
+  echo -n${RAW-e} "$3" > "$TESTDIR"/expected
   [ ! -z "$4" ] && echo -ne "$4" > input || rm -f input
-  echo -ne "$5" | ${EVAL:-eval --} "$2" > "$TESTDIR"/actual
+  echo -n${RAW-e} "$5" | ${EVAL:-eval --} "$2" > "$TESTDIR"/actual
   RETVAL=$?
 
   # Catch segfaults
