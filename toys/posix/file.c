@@ -506,7 +506,7 @@ void file_main(void)
 
   // Can't use loopfiles here because it doesn't call function when can't open
   for (arg = toys.optargs; *arg; arg++) {
-    char *name = *arg, *what = "unknown";
+    char *name = *arg, *what = "unknown", *lnk = 0;
     struct stat sb;
     int fd = !strcmp(name, "-");
 
@@ -538,12 +538,12 @@ void file_main(void)
     else if (S_ISDIR(sb.st_mode)) what = "directory";
     else if (S_ISSOCK(sb.st_mode)) what = "socket";
     else if (S_ISLNK(sb.st_mode)) {
-      char *lnk = xreadlink(name);
-
-      sprintf(what = toybuf, "%ssymbolic link to %s",
-          stat(name, &sb) ? "broken " : "", lnk);
+      what = xmprintf("%ssymbolic link to %s",
+          stat(name, &sb) ? "broken " : "", lnk = xreadlink(name));
       free(lnk);
+      lnk = what;
     }
     xputs(what);
+    free(lnk);
   }
 }
