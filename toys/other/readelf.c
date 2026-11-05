@@ -204,7 +204,7 @@ DECODER(dt_type, MAP({{0,"x(NULL)"},{1,"N(NEEDED)"},{2,"b(PLTRELSZ)"},
   {20,"P(PLTREL)"},{21,"x(DEBUG)"},{22,"x(TEXTREL)"},{23,"x(JMPREL)"},
   {24,"d(BIND_NOW)"},{25,"x(INIT_ARRAY)"},{26,"x(FINI_ARRAY)"},
   {27,"b(INIT_ARRAYSZ)"},{28,"b(FINI_ARRAYSZ)"},{29,"R(RUNPATH)"},
-  {30,"f(FLAGS)"},{32,"x(PREINIT_ARRAY)"},{33,"x(PREINIT_ARRAYSZ)"},
+  {30,"f(FLAGS)"},{32,"x(PREINIT_ARRAY)"},{33,"b(PREINIT_ARRAYSZ)"},
   {35,"b(RELRSZ)"},{36,"x(RELR)"},{37,"b(RELRENT)"},
   {0x6000000f,"x(ANDROID_REL)"},{0x60000010,"b(ANDROID_RELSZ)"},
   {0x60000011,"x(ANDROID_RELA)"},{0x60000012,"b(ANDROID_RELASZ)"},
@@ -241,7 +241,7 @@ DECODER(sh_type, MAP({{0,"NULL"},{1,"PROGBITS"},{2,"SYMTAB"},{3,"STRTAB"},
   {0x6fffff00,"ANDROID_RELR"},{0x6ffffff6,"GNU_HASH"},
   {0x6ffffffd,"VERDEF"},{0x6ffffffe,"VERNEED"},
   {0x6fffffff,"VERSYM"},{0x70000001,"ARM_EXIDX"},
-  {0x70000003,"ATTRIBUTES"}}))
+  {0x70000003,"ARM_ATTRIBUTES"}}))
 
 DECODER(stb_type, MAP({{0,"LOCAL"},{1,"GLOBAL"},{2,"WEAK"}}))
 
@@ -547,7 +547,7 @@ static void scan_elf()
                TT.shnum, TT.shoff);
       printf("\nSection Headers:\n"
              "  [Nr] %-17s %-15s %-*s %-6s %-6s ES Flg Lk Inf Al\n",
-             "Name", "Type", w, "Address", "Off", "Size");
+             "Name", "Type", w, TT.bits-1 ? "Addr": "Address", "Off", "Size");
     }
   }
   // We need to iterate through the section headers even if we're not
@@ -625,18 +625,28 @@ static void scan_elf()
   // binutils ld emits a bunch of extra DT_NULL entries, so binutils readelf
   // uses two passes here! We just tell the truth, which matches -h.
   if (FLAG(d)) {
-    char *dyn = TT.elf+dynamic.offset, *end = dyn+dynamic.size;
+    char *dyn = TT.elf+dynamic.offset, *end = dyn+dynamic.size, *type = dyn;
+    unsigned long long tag, val;
+    unsigned len = 0;
+
+    // Count to first NUL entry
+    while (type<end) {
+        len++;
+        if (!elf_long(&type)) break;
+        elf_long(&type);
+    }
 
     xputc('\n');
     if (!dynamic.size) printf("There is no dynamic section in this file.\n");
     else if (!dynamic.entsize) printf("Bad dynamic entry size 0!\n");
     else {
-      printf("Dynamic section at offset 0x%llx contains %lld entries:\n"
-             "  %-*s %-20s %s\n", dynamic.offset, dynamic.size/dynamic.entsize,
+      printf("Dynamic section at offset 0x%llx contains %u entries:\n"
+             "  %-*s %-20s %s\n", dynamic.offset, len,
              w+2, "Tag", "Type", "Name/Value");
       while (dyn < end) {
-        unsigned long long tag = elf_long(&dyn), val = elf_long(&dyn);
-        char *type = dt_type(tag);
+        tag = elf_long(&dyn);
+        val = elf_long(&dyn);
+        type = dt_type(tag);
 
         printf(" 0x%0*llx %-20s ", w, tag, type+(*type!='0'));
         if (*type == 'd') printf("%lld\n", val);
@@ -670,6 +680,8 @@ static void scan_elf()
           if (*type != '0') type += 2, j -= 3;
           printf("%*.*s\n", j, j, type);
         } else printf("0x%llx\n", val);
+
+        if (!tag) break;
       }
     }
   }

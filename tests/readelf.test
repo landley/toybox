@@ -71,11 +71,11 @@ Section Headers:
 " "" ""
 
 # Verify many section header flags display properly.
-NOSPACE=1 testing "-S flags" "readelf -SW $elf-shflags | head -32" \
+NOSPACE=1 testing "-S flags" "readelf -SW $elf-shflags | head -32 | sed 's/LOOS+0x1   /ANDROID_REL/'" \
 "There are 28 section headers, starting at offset 0xc74:
 
 Section Headers:
-  [Nr] Name              Type            Address  Off    Size   ES Flg Lk Inf Al
+  [Nr] Name              Type            Addr     Off    Size   ES Flg Lk Inf Al
   [ 0]                   NULL            00000000 000000 000000 00      0   0  0
   [ 1] .interp           PROGBITS        000001b4 0001b4 000013 00   A  0   0  1
   [ 2] .note.android.ident NOTE            000001c8 0001c8 000018 00   A  0   0  4
@@ -98,7 +98,7 @@ Section Headers:
   [19] .got.plt          PROGBITS        000026a0 0006a0 00001c 00  WA  0   0  4
   [20] .data             PROGBITS        000036bc 0006bc 00000c 00  WA  0   0  4
   [21] .comment          PROGBITS        00000000 0006c8 0000cc 01  MS  0   0  1
-  [22] .ARM.attributes   ATTRIBUTES      00000000 000794 000042 00      0   0  1
+  [22] .ARM.attributes   ARM_ATTRIBUTES  00000000 000794 000042 00      0   0  1
   [23] .debug_frame      PROGBITS        00000000 0007d8 00007a 00   C  0   0  4
   [24] .symtab           SYMTAB          00000000 000854 000220 10     26  27  4
   [25] .shstrtab         STRTAB          00000000 000a74 00010e 00      0   0  1
@@ -141,14 +141,14 @@ Program Headers:
 
 # binutils doesn't line up the column headers for 64-bit ELF files.
 # TODO: binutils readelf lies about trailing NULL entires binutils ld produces
-NOSPACE=1 toyonly testing "-d" "readelf -dW $elf-full" "
-Dynamic section at offset 0xd98 contains 33 entries:
+NOSPACE=1 testing "-d" "readelf -dW $elf-full" "
+Dynamic section at offset 0xd98 contains 29 entries:
   Tag                Type                 Name/Value
  0x0000000000000001 (NEEDED)             Shared library: [libc.so]
  0x0000000000000001 (NEEDED)             Shared library: [libm.so]
  0x0000000000000001 (NEEDED)             Shared library: [libdl.so]
  0x0000000000000020 (PREINIT_ARRAY)      0x10d68
- 0x0000000000000021 (PREINIT_ARRAYSZ)    0x10
+ 0x0000000000000021 (PREINIT_ARRAYSZ)    16 (bytes)
  0x0000000000000019 (INIT_ARRAY)         0x10d78
  0x000000000000001b (INIT_ARRAYSZ)       16 (bytes)
  0x000000000000001a (FINI_ARRAY)         0x10d88
@@ -172,10 +172,6 @@ Dynamic section at offset 0xd98 contains 33 entries:
  0x000000006fffffff (VERNEEDNUM)         1
  0x000000006ffffff0 (VERSYM)             0x528
  0x000000006ffffff9 (RELACOUNT)          4
- 0x0000000000000000 (NULL)               0x0
- 0x0000000000000000 (NULL)               0x0
- 0x0000000000000000 (NULL)               0x0
- 0x0000000000000000 (NULL)               0x0
  0x0000000000000000 (NULL)               0x0
 " "" ""
 
@@ -239,7 +235,7 @@ Hex dump of section '.shstrtab':
 " "" ""
 
 # TODO: remove the sed when we handle symbol versions
-testing "-s" "readelf -s $elf-short | sed s/@.*//" "
+testing "-s" "readelf -Ws $elf-short | sed s/@.*//" "
 Symbol table '.dynsym' contains 11 entries:
    Num:    Value  Size Type    Bind   Vis      Ndx Name
      0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
