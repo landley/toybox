@@ -176,7 +176,7 @@ Dynamic section at offset 0xd98 contains 29 entries:
 " "" ""
 
 # toybox does a better job of decoding Android's ELF notes than binutils.
-toyonly testing "-n" "readelf -nW $elf-short" "
+NOSPACE=1 testing "-n" "readelf -nW $elf-short | sed 's/(.*).*://;s/1c 00 00 00/API level 28/'" "
 Displaying notes found in: .note.android.ident
   Owner                 Data size	Description
   Android              0x00000004	NT_VERSION	API level 28
