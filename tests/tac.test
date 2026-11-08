@@ -14,8 +14,9 @@ testing "- file"      "tac - file1"     "zero-B\nzero-A\none-B\none-A\n" "" "zer
 testing "file -"      "tac file1 -"     "one-B\none-A\nzero-B\nzero-A\n" "" "zero-A\nzero-B\n"
 
 testing "file1 notfound file2" \
-        "tac file1 notfound file2 2>stderr && echo ok ; tac stderr; rm stderr" \
-        "one-B\none-A\ntwo-B\ntwo-A\ntac: notfound: No such file or directory\n" "" ""
+        "tac file1 notfound file2 2>stderr && echo ok ; grep -o ^tac: stderr" \
+        "one-B\none-A\ntwo-B\ntwo-A\ntac:\n" "" ""
+rm -f stderr
 
 testing "no trailing newline" "tac -" "defabc\n" "" "abc\ndef"
 

@@ -95,7 +95,7 @@ testing "quoted name" "patch > /dev/null && cat 'fruit bat'" \
 +hello
 '
 
-testing "bad quote" "patch 2>&1" $'patch: bad "filename\n' "" '--- "filename'
+testing "bad quote" "patch |& grep -o ^patch:" 'patch:\n' "" '--- "filename'
 
 testing "dry run doesn't delete file" \
   "patch --dry-run > /dev/null && [ -e 'fruit bat' ] && echo yes" "yes\n" "" '

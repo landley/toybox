@@ -19,7 +19,8 @@ testing "" "paste one two one two" \
   "one1\ttwo1\tone1\ttwo1\none2\ttwo2\tone2\ttwo2\none3\ttwo3\tone3\ttwo3\n" \
   "" ""
 testing "" "paste five three two" "five\t\ttwo1\n\t\ttwo2\n\t\ttwo3\n" "" ""
-testing "" "paste -d '私\0${UTFTEST}q' - - - - - - " \
+# debian paste -d is not utf8 aware
+toyonly testing "" "paste -d '私\0${UTFTEST}q' - - - - - - " \
   "one私twothree${UTFTEST}fourqfive私six\n7私89${UTFTEST}q私\n" \
   "" "one\ntwo\nthree\nfour\nfive\nsix\n7\n8\n9\n"
 rm -f one two three four
