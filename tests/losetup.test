@@ -2,25 +2,12 @@
 
 [ -f testing.sh ] && . testing.sh
 
-if [ "$(id -u)" -ne 0 ]; then
-  echo "$SHOWSKIP: losetup (not root)"
-  return 2>/dev/null
-  exit
-fi
-
-if [ "$(losetup -a | wc -l)" -ne 0 ]; then
-  echo "$SHOWSKIP: losetup (devices already in use)"
-  return 2>/dev/null
-  exit
-fi
+[ $UID -ne 0 ] && skip_all "not root"
+[ ! -z "$(losetup -a)" ] && skip_all "devices already in use"
 
 # Android's loopback devices are only in /dev/block/loop*.
 # Debian has symlinks like /dev/block/7:0 back to ../loop*.
-if [ -b /dev/block/sda ]; then
-  DIR="/dev/block" # Presumably Android.
-else
-  DIR="/dev"
-fi
+[ -b /dev/block/sda ] && DIR="/dev/block" || DIR="/dev"
 
 #testing "name" "command" "result" "infile" "stdin"
 

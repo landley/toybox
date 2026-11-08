@@ -44,6 +44,12 @@ fi
 
 # Helper functions
 
+skip_all()
+{
+  echo "$SHOWSKIP: $CMDNAME ($1)"
+  exit
+}
+
 # Check if VERBOSE= contains a given string. (This allows combining.)
 verbose_has()
 {
@@ -137,7 +143,7 @@ testing()
   fi
 
   echo -n${RAW-e} "$3" > "$TESTDIR"/expected
-  [ ! -z "$4" ] && echo -ne "$4" > input || rm -f input
+  [ ! -z "$4" ] && echo -n${RAW-e} "$4" > input || rm -f input
   echo -n${RAW-e} "$5" | ${EVAL:-eval --} "$2" > "$TESTDIR"/actual
   RETVAL=$?
 
@@ -148,7 +154,7 @@ testing()
   [ -z "$DIFF" ] && do_pass || VERBOSE=all do_fail
   if ! verbose_has quiet && { [ -n "$DIFF" ] || verbose_has spam; }
   then
-    [ ! -z "$4" ] && printf "%s\n" "echo -ne \"$4\" > input"
+    [ ! -z "$4" ] && echo -ne "$4" > input
     [ ! -z "$5" ] && printf "%s" "echo -ne '$5' |"
     printf "%s\n" "$EVAL ${2@Q}"
     [ -n "$DIFF" ] && printf "%s\n" "$DIFF"
@@ -167,7 +173,7 @@ testcmd()
 {
   wrong_args "$@"
 
-  testing "${1:-$CMDNAME $2}" "\"$C\" $2" "$3" "$4" "$5"
+  testing "$1" "\"$C\" $2" "$3" "$4" "$5"
 }
 
 utf8locale()

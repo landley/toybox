@@ -5,12 +5,8 @@
 #testing "name" "command" "result" "infile" "stdin"
 
 CPUS=$(($(nproc)+0))
-if [ $CPUS -lt 2 ]
-then
-  echo "$SHOWSKIP: taskset (not SMP)"
-  return 2 > /dev/null
-  exit
-fi
+[ $CPUS -lt 2 ] && skip_all "not SMP"
+
 # Masks can be >64 bits but shell bitshifts usually can't
 MOVER= LOVER= CCNT=$CPUS
 while [ $CCNT -gt 8 ]; do MOVER+=ff; LOVER+=00; CCNT=$((CCNT-8)); done

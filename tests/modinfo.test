@@ -10,17 +10,12 @@
 MODULE_ROOT=/vendor/lib/modules
 [ -d $MODULE_ROOT ] || MODULE_ROOT=/lib/modules/$(uname -r)
 
-no_modules() {
-  echo "$SHOWSKIP: modinfo (no modules)"
-  exit
-}
-
-[[ ! -e /proc/modules || ! -d $MODULE_ROOT ]] && no_modules
+[[ ! -e /proc/modules || ! -d $MODULE_ROOT ]] && skip_all "no modules"
 
 # Find some modules to work with.
 # Don't need to quote wildcards because test runs in an empty dir.
 MODULE_PATH1=$(find $MODULE_ROOT -name *.ko | head -1)
-[ ! -e "$MODULE_PATH1" ] && no_modules
+[ ! -e "$MODULE_PATH1" ] && skip_all "no modules"
 MODULE1=$(basename -s .ko $MODULE_PATH1)
 MODULE_PATH2=$(find $MODULE_ROOT -name *.ko | head -2 | tail -1)
 MODULE2=$(basename -s .ko $MODULE_PATH2)
