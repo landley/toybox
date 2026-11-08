@@ -60,8 +60,8 @@ static void do_umount(char *dir, char *dev, int flags)
       char *s;
 
       if (!strcmp(mt->dir, dir)) while ((s = comma_iterate(&mt->opts, &len))) {
-        if (len == 4 && strncmp(s, "user", 4)) user = 1;
-        else if (len == 6 && strncmp(s, "nouser", 6)) user = 0;
+        if (len == 4 && !strncmp(s, "user", 4)) user = 1;
+        else if (len == 6 && !strncmp(s, "nouser", 6)) user = 0;
       }
 
       mt = mt->next;
