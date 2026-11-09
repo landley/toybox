@@ -43,6 +43,9 @@ config TOYBOX_SUID
 
 	  chown root:root toybox; chmod +s toybox
 
+	  Note: this feature is still a bit experimental until mkroot can
+	  run root-based automated regression tests in a known environment.
+
 choice
 	prompt "Security Blanket"
 	default TOYBOX_LSM_NONE
