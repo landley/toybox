@@ -56,7 +56,7 @@ struct dd_flag {
 };
 
 static const struct dd_flag dd_conv[] = TAGGED_ARRAY(DD_conv,
-  {"fsync"}, {"noerror"}, {"notrunc"}, {"sync"}, {"nocreat"}, // TODO sparse excl
+  {"fsync"}, {"noerror"}, {"notrunc"}, {"sync"}, {"nocreat"}, {"sparse"}, // TODO excl
 );
 
 static const struct dd_flag dd_iflag[] = TAGGED_ARRAY(DD_iflag,
@@ -131,6 +131,29 @@ static unsigned long long argxarg(char *arg, int cap)
 }
 
 
+static int is_zero_iov(struct iovec *iov, int n)
+{
+  int i;
+
+  for (i = 0; i<n; i++) {
+    char *p = iov[i].iov_base;
+
+    if (iov[i].iov_len && (*p || memcmp(p, p+1, iov[i].iov_len-1))) return 0;
+  }
+  return 1;
+}
+
+static int sparse_out(int ofd, off_t len, struct stat *st)
+{
+  off_t cur = lseek(ofd, 0, SEEK_CUR);
+
+  if (cur == -1) return 0;
+  if ((S_ISBLK(st->st_mode) || cur < st->st_size)
+      && fallocate(ofd, FALLOC_FL_PUNCH_HOLE|FALLOC_FL_KEEP_SIZE, cur, len))
+    return 0;
+  return lseek(ofd, len, SEEK_CUR) != -1;
+}
+
 // Point 1 or 2 iovec at len bytes at buf, starting at "start" and wrapping
 // around at buflen.
 int iovwrap(char *buf, unsigned long long buflen, unsigned long long start,
@@ -152,8 +175,11 @@ void dd_main()
   unsigned long long bs = 0, seek = 0, skip = 0, ibs = 512, obs = 512,
     count = ULLONG_MAX, buflen;
   long long len;
+  struct stat st;
   struct iovec iov[2];
-  int opos, olen, ifd = 0, ofd = 1, trunc = O_TRUNC, iflags, oflags, ii;
+  int opos, olen, ifd = 0, ofd = 1, trunc = O_TRUNC, iflags, oflags, ii,
+    sparse_seek = 0;
+  off_t in_off = -1, in_hole = 0;
   unsigned conv = 0, iflag = 0, oflag = 0;
 
   TT.show_xfer = TT.show_records = 1;
@@ -222,12 +248,15 @@ void dd_main()
   // truncate with O_TRUNC on open, so output to /dev/null etc doesn't error.
   if (!(oflag & _DD_oflag_seek_bytes)) seek *= obs;
   if (seek) {
-    struct stat st;
-
     xlseek(ofd, seek, SEEK_CUR);
     if (trunc && !fstat(ofd, &st) && S_ISREG(st.st_mode) && ftruncate(ofd,seek))
       perror_exit("truncate");
   }
+
+  if ((conv & _DD_conv_sparse) && ((oflag & _DD_oflag_append) || fstat(ofd, &st)
+      || (!S_ISREG(st.st_mode) && !S_ISBLK(st.st_mode))))
+    conv &= ~_DD_conv_sparse;
+  if (conv & _DD_conv_sparse) in_off = lseek(ifd, 0, SEEK_CUR);
 
   if (count!=ULLONG_MAX && !(iflag & _DD_iflag_count_bytes))
     count = overmul(count, ibs);
@@ -238,11 +267,19 @@ void dd_main()
     // Write as many output blocks as we can. Using writev() avoids memmove()
     // to realign data but is still a single atomic write.
     while (olen>=obs || (olen && (bs || !count))) {
-      errno = 0;
-      len = writev(ofd, iov, iovwrap(buf, buflen, opos, minof(obs, olen), iov));
-      if (len<1) {
-        if (errno==EINTR) continue;
-        perror_exit("%s: write error", oname);
+      len = minof(obs, olen);
+      ii = iovwrap(buf, buflen, opos, len, iov);
+      if ((conv & _DD_conv_sparse) && is_zero_iov(iov, ii)
+          && sparse_out(ofd, len, &st)) {
+        sparse_seek = 1;
+      } else {
+        errno = 0;
+        len = writev(ofd, iov, ii);
+        if (len<1) {
+          if (errno==EINTR) continue;
+          perror_exit("%s: write error", oname);
+        }
+        sparse_seek = 0;
       }
       TT.bytes += len;
       olen -= len;
@@ -251,6 +288,35 @@ void dd_main()
       else TT.out_part++;
     }
     if (!count) break;
+
+    if ((conv & _DD_conv_sparse) && !olen && ibs == obs && in_off >= 0
+        && in_off >= in_hole) {
+      off_t next_data = lseek(ifd, in_off, SEEK_DATA);
+
+      if (next_data < 0 && errno == ENXIO
+          && (next_data = lseek(ifd, 0, SEEK_END)) <= in_off)
+        next_data = -1;
+      if (next_data > in_off) {
+        unsigned long long hole = minof(next_data - in_off, count);
+
+        hole -= hole % ibs;
+        if (hole && sparse_out(ofd, hole, &st)) {
+          xlseek(ifd, in_off += hole, SEEK_SET);
+          sparse_seek = 1;
+          TT.in_full += hole / ibs;
+          TT.out_full += hole / obs;
+          TT.bytes += hole;
+          count -= hole;
+          continue;
+        }
+        if (!hole) in_hole = next_data;
+      } else if (next_data != in_off
+          || (in_hole = lseek(ifd, in_off, SEEK_HOLE)) <= in_off) {
+        in_hole = LLONG_MAX;
+      }
+      if (next_data >= 0 && in_off != lseek(ifd, in_off, SEEK_SET))
+        perror_exit("%s: seek", iname);
+    }
 
     // Read next block of input. (There MUST be enough space, we sized buf.)
     len = opos+olen;
@@ -270,7 +336,7 @@ void dd_main()
 
         // Complain and try to seek past it
         status();
-        lseek(ifd, ibs, SEEK_CUR);
+        in_off = lseek(ifd, ibs, SEEK_CUR);
         if (conv & _DD_conv_sync) olen += ibs;
       }
 
@@ -278,10 +344,16 @@ void dd_main()
     }
     if (len == ibs) TT.in_full++;
     else TT.in_part++;
+    if (in_off >= 0) in_off += len;
     if (conv & _DD_conv_sync) len = ibs;
     olen += len;
     count -= minof(len, count);
   }
+  if (sparse_seek && !fstat(ofd, &st) && S_ISREG(st.st_mode)
+      && (len = lseek(ofd, 0, SEEK_CUR)) != -1 && len > st.st_size
+      && ftruncate(ofd, len))
+    perror_exit("truncate");
+
   if ((conv & _DD_conv_fsync) && fsync(ofd)) perror_exit("%s: fsync", oname);
 
   if (CFG_TOYBOX_FREE) {

@@ -128,6 +128,8 @@ static inline char *basename(char *path) { return __xpg_basename(path); }
 char *strcasestr(const char *haystack, const char *needle);
 void *memmem(const void *haystack, size_t haystack_length,
   const void *needle, size_t needle_length);
+int fallocate64(int, int, off_t, off_t);
+#define fallocate fallocate64
 #endif // defined(glibc)
 
 #if !defined(__GLIBC__)
@@ -190,8 +192,12 @@ void *memmem(const void *haystack, size_t haystack_length,
 #endif
 
 #ifdef __linux__
+#include <linux/falloc.h>
 #include <sys/personality.h>
 #else
+#define FALLOC_FL_KEEP_SIZE 0
+#define FALLOC_FL_PUNCH_HOLE 0
+static inline int fallocate(int a, int b, off_t c, off_t d) { return -1; }
 #define PER_LINUX32 0
 int personality(int);
 #endif

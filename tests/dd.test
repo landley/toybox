@@ -133,4 +133,104 @@ testing 'sync padding ticks down count' \
   '02dcf1f497ccbe940f57818dfc34f2d0def8b3f9  -\n' '' ''
 
 echo -n "hello " > file
-testcmd "oflag=append" "of=file oflag=append conv=notrunc && cat file" "hello world\n" "" "world\n"
+testcmd "oflag=append" "of=file oflag=append conv=notrunc && cat file && rm -f file" "hello world\n" "" "world\n"
+
+# conv=sparse tests
+testcmd "conv=sparse dense zero" \
+  "if=/dev/zero of=out bs=4096 count=16 conv=sparse status=none && [ \$(stat -c '%s' out) -eq 65536 ] && [ \$(stat -c '%b' out) -le 64 ] && echo OK && rm -f out" \
+  "OK\n" "" ""
+
+truncate -s 65536 in
+testcmd "conv=sparse all-hole" \
+  "if=in of=out bs=4096 status=noxfer conv=sparse 2>&1 && [ \$(stat -c '%s' out) -eq 65536 ] && [ \$(stat -c '%b' out) -le \$(stat -c '%b' in) ] && echo OK && rm -f in out" \
+  "16+0 records in\n16+0 records out\nOK\n" "" ""
+
+truncate -s 32768 in
+head -c 4096 /dev/zero | tr '\000' 'B' | dd of=in bs=4096 seek=2 conv=notrunc status=none
+head -c 4096 /dev/zero | tr '\000' 'C' | dd of=in bs=4096 seek=5 conv=notrunc status=none
+testcmd "conv=sparse interleaved copy" \
+  "if=in of=out bs=4096 status=noxfer conv=sparse 2>&1 && cmp in out && [ \$(stat -c '%b' out) -le \$(stat -c '%b' in) ] && echo OK && rm -f out" \
+  "8+0 records in\n8+0 records out\nOK\n" "" ""
+testcmd "conv=sparse interleaved skip count" \
+  "if=in of=out bs=4096 skip=1 count=5 conv=sparse status=none && dd if=in of=ref bs=4096 skip=1 count=5 status=none && cmp ref out && echo OK && rm -f in out ref" \
+  "OK\n" "" ""
+
+truncate -s 600 in
+testcmd "conv=sparse unaligned hole" \
+  "if=in of=out bs=512 status=noxfer conv=sparse 2>&1 && [ \$(stat -c '%s' out) -eq 600 ] && [ \$(stat -c '%b' out) -le \$(stat -c '%b' in) ] && echo OK && rm -f in out" \
+  "1+1 records in\n1+1 records out\nOK\n" "" ""
+truncate -s 600 in
+testcmd "conv=sync,sparse unaligned hole" \
+  "if=in of=out bs=512 status=noxfer conv=sync,sparse 2>&1 && [ \$(stat -c '%s' out) -eq 1024 ] && [ \$(stat -c '%b' out) -le \$(stat -c '%b' in) ] && echo OK && rm -f in out" \
+  "1+1 records in\n2+0 records out\nOK\n" "" ""
+
+truncate -s 8192 in
+testcmd "conv=sparse buffered re-chunking" \
+  "if=in of=out ibs=512 obs=4096 status=noxfer conv=sparse 2>&1 && [ \$(stat -c '%s' out) -eq 8192 ] && [ \$(stat -c '%b' out) -le \$(stat -c '%b' in) ] && echo OK && rm -f in out" \
+  "16+0 records in\n2+0 records out\nOK\n" "" ""
+
+head -c 4096 /dev/zero | tr '\000' 'A' > refA
+cat refA refA refA > out
+testing "conv=notrunc,sparse overwrite zero" \
+  "b=\$(stat -c '%b' out) && dd if=/dev/zero of=out bs=4096 count=1 seek=1 conv=notrunc,sparse status=none && [ \$(stat -c '%s' out) -eq 12288 ] && [ \$(stat -c '%b' out) -lt \$b ] && cmp -n 4096 refA out 0 0 && cmp -n 4096 /dev/zero out 0 4096 && cmp -n 4096 refA out 0 8192 && echo OK && rm -f out" \
+  "OK\n" "" ""
+
+cat refA refA refA > out
+truncate -s 4096 hole
+testing "conv=notrunc,sparse overwrite hole" \
+  "b=\$(stat -c '%b' out) && dd if=hole of=out bs=4096 count=1 seek=1 conv=notrunc,sparse status=none && [ \$(stat -c '%s' out) -eq 12288 ] && [ \$(stat -c '%b' out) -lt \$b ] && cmp -n 4096 refA out 0 0 && cmp -n 4096 /dev/zero out 0 4096 && cmp -n 4096 refA out 0 8192 && echo OK && rm -f hole out" \
+  "OK\n" "" ""
+
+no_fallocate() {
+  python3 -c '
+import ctypes, errno, os, platform, struct, sys
+nr = {"x86_64": 285, "aarch64": 47, "riscv64": 47, "i686": 324, "armv7l": 352}.get(platform.machine())
+if nr is not None:
+  insns = b"".join([
+    struct.pack("HBBI", 0x20, 0, 0, 0),
+    struct.pack("HBBI", 0x15, 0, 1, nr),
+    struct.pack("HBBI", 0x06, 0, 0, 0x00050000 | errno.EOPNOTSUPP),
+    struct.pack("HBBI", 0x06, 0, 0, 0x7fff0000),
+  ])
+  buf = ctypes.create_string_buffer(insns)
+  prog = ctypes.create_string_buffer(struct.pack("HL", 4, ctypes.addressof(buf)))
+  libc = ctypes.CDLL(None, use_errno=True)
+  libc.prctl(38, 1, 0, 0, 0)
+  libc.prctl(22, 2, ctypes.c_ulong(ctypes.addressof(prog)), 0, 0)
+os.execvp(sys.argv[1], sys.argv[1:])
+' "$@"
+}
+
+cat refA refA refA > out
+skipnot command -v python3
+testing "no_fallocate conv=notrunc,sparse zero" \
+  "b=\$(stat -c '%b' out) && no_fallocate dd if=/dev/zero of=out bs=4096 count=1 seek=1 conv=notrunc,sparse status=none && [ \$(stat -c '%s' out) -eq 12288 ] && [ \$(stat -c '%b' out) -eq \$b ] && cmp -n 4096 refA out 0 0 && cmp -n 4096 /dev/zero out 0 4096 && cmp -n 4096 refA out 0 8192 && echo OK && rm -f out" \
+  "OK\n" "" ""
+
+cat refA refA refA > out
+truncate -s 4096 hole
+skipnot command -v python3
+testing "no_fallocate conv=notrunc,sparse hole" \
+  "b=\$(stat -c '%b' out) && no_fallocate dd if=hole of=out bs=4096 count=1 seek=1 conv=notrunc,sparse status=none && [ \$(stat -c '%s' out) -eq 12288 ] && [ \$(stat -c '%b' out) -eq \$b ] && cmp -n 4096 refA out 0 0 && cmp -n 4096 /dev/zero out 0 4096 && cmp -n 4096 refA out 0 8192 && echo OK && rm -f hole out" \
+  "OK\n" "" ""
+
+cp refA out
+truncate -s 65536 hole
+skipnot command -v python3
+testing "no_fallocate conv=notrunc,sparse partial overlap" \
+  "b=\$(stat -c '%b' out) && no_fallocate dd if=hole of=out bs=4096 count=16 conv=notrunc,sparse status=none && [ \$(stat -c '%s' out) -eq 65536 ] && [ \$(stat -c '%b' out) -eq \$b ] && cmp -n 65536 /dev/zero out 0 0 && echo OK && rm -f hole out refA" \
+  "OK\n" "" ""
+
+echo -n "ABCD" > out
+testcmd "conv=notrunc,sparse post-EOF extension" \
+  "if=/dev/zero of=out bs=1 count=4 seek=8 oflag=seek_bytes conv=notrunc,sparse status=none && stat -c '%s' out && [ \"\$(head -c 4 out)\" = 'ABCD' ] && echo OK && rm -f out" \
+  "12\nOK\n" "" ""
+
+echo -n "ABCD" > out
+testcmd "oflag=append conv=notrunc,sparse" \
+  "if=/dev/zero of=out bs=1 count=4 oflag=append conv=notrunc,sparse status=none && stat -c '%s' out && [ \"\$(head -c 4 out)\" = 'ABCD' ] && echo OK && rm -f out" \
+  "8\nOK\n" "" ""
+
+testing "conv=sparse stdout pipe" \
+  "dd if=/dev/zero bs=512 count=2 conv=sparse 2>/dev/null | wc -c" \
+  "1024\n" "" ""
