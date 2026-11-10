@@ -1099,6 +1099,11 @@ static uint8_t dhcpc_parseoptions(dhcpc_result_t *presult, uint8_t *optptr)
         break;
       }
     }
+    // Skip unknown options (e.g 0x35 msg type) instead of writing past the end of 'options_list'
+    if (count == size) {
+        optptr += optptr[1] + 2;
+        continue;
+    }
     msgopt_list[count].val = 0;
     msgopt_list[count].len = 0;
     switch (flag) {
