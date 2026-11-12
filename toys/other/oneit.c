@@ -65,15 +65,14 @@ static void oneit_signaled(int signal)
 void oneit_main(void)
 {
   int i, pid, pipes[] = {SIGUSR1, SIGUSR2, SIGTERM, SIGINT};
-  char *ss = toybuf+5;
 
   // Setup signal handlers for signals of interest
   for (i = 0; i<ARRAY_LEN(pipes); i++) xsignal(pipes[i], oneit_signaled);
 
   // Autodetect console from sysfs if no -c
-  memcpy(toybuf, "/dev/", 5);
-  i = sizeof(toybuf)-6;
-  if (!TT.c && (TT.c = readfile("/sys/class/tty/console/active", ss, i))) {
+  if (!TT.c && (TT.c = readfile("/sys/class/tty/console/active",
+    toybuf+64, sizeof(toybuf)-65)))
+  {
     // Take last entry, remove newline terminator
     while (TT.c[i = strcspn(TT.c, " \n")]) {
       TT.c[i++] = 0;
@@ -82,17 +81,15 @@ void oneit_main(void)
     }
     // Ensure exactly one /dev prefix
     strstart(&TT.c, "/dev/");
-    memmove(toybuf+5, TT.c, strlen(TT.c));
+    sprintf(toybuf, "/dev/%s", TT.c);
     TT.c = toybuf;
   }
 
   // Redirect stdin/out/err. Remember, O_CLOEXEC is backwards for xopen()
   close(0);
   xopen_stdio(TT.c ? : "/dev/tty0", O_RDWR|O_CLOEXEC);
-  close(1);
-  (void)dup(0);
-  close(2);
-  (void)dup(0);
+  (void)dup2(0, 1);
+  (void)dup2(0, 2);
 
   if (FLAG(3)) {
     // Ensure next available filehandles are #3 and #4
