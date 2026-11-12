@@ -30,8 +30,8 @@ testing "reassembly" \
 rm -f file whang* reassembled
 
 testing "-n" "echo ensure truncation>xab;split -n 3 input;md5sum xaa xab xac" \
-  "494bb8fb423bfa1a5fd66dd0b98f866d  xaa\n449acfdbc692780de30a2df05c5d32aa  xab\n15ab4be57aebe9a1e445195d5094036c  xac\n" \
-  "$(seq 1 10000)" ""
+  "6411ecdcba6fcda4f635eda32f654485  xaa\n28b55b091b7f1ef9df32faa19c1f3843  xab\nc908e04ddbc845f91ee683a96206d11c  xac\n" \
+  "$(seq 1 10000)\n" ""
 rm -f x*
 
 seq 1 12345 > xab
