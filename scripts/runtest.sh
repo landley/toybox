@@ -47,7 +47,8 @@ fi
 skip_all()
 {
   echo "$SHOWSKIP: $CMDNAME ($1)"
-  exit
+  touch ../continue
+  exit 0
 }
 
 # Check if VERBOSE= contains a given string. (This allows combining.)

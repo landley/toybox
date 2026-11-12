@@ -2,7 +2,7 @@
 
 [ -f testing.sh ] && . testing.sh
 
-[ $UID -ne 0 ] && SKIP_ALL "not root"
+[ $UID -ne 0 ] && skip_all "not root"
 
 # We chown between user "root" and the last user in /etc/passwd,
 # and group "root" and the last group in /etc/group.
