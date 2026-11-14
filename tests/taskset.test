@@ -17,8 +17,9 @@ while [ $CCNT -gt 8 ]; do MOVER+=ff; LOVER+=00; CCNT=$((CCNT-8)); done
 testcmd 'set mask to all' '$MASK taskset -p $BASHPID | sed "s/.*: //"' "$MASK\n" '' ''
 testcmd 'set mask to first' '1 taskset -p $BASHPID | sed "s/.*: //"' '1\n' '' ''
 testcmd 'set mask to last' '$LAST taskset -p $BASHPID | sed "s/.*: //"' "$LAST\n" '' ''
-testcmd '-p 0 is current process' '1 taskset -p 0 | sed "s/.*: //"' '1\n' '' ''
-testcmd '--pid 0 is current process' '1 taskset --pid 0 | sed "s/.*: //"' '1\n' '' ''
+# TODO yank next two toyonlys when host taskset commit 6c87a3ac5ee9 deploys
+toyonly testcmd '-p 0 is current process' '1 taskset -p 0 | sed "s/.*: //"' '1\n' '' ''
+toyonly testcmd '--pid 0 is current process' '1 taskset --pid 0 | sed "s/.*: //"' '1\n' '' ''
 toyonly testcmd 'no arguments shows current mask' '1 taskset' '1\n' '' ''
 testcmd 'run on first' '1 ps -o psr= $BASHPID | xargs' '0\n' '' ''
 testcmd 'run on last' '$LAST ps -o psr= $BASHPID | xargs' "$((CPUS-1))\n" '' ''
@@ -26,33 +27,33 @@ testcmd 'run on last' '$LAST ps -o psr= $BASHPID | xargs' "$((CPUS-1))\n" '' ''
 # mask -> CPU list
 skipnot [ $CPUS -gt 1 ]
 testcmd 'print all as CPU list' \
-  '$MASK taskset -pc 0 | sed "s/.*: //"' "0-$((CPUS-1))\n" '' ''
+  '$MASK taskset -pc $BASHPID | sed "s/.*: //"' "0-$((CPUS-1))\n" '' ''
 testcmd 'print first as CPU list' \
-  '1 taskset -pc 0 | sed "s/.*: //"' '0\n' '' ''
+  '1 taskset -pc $BASHPID | sed "s/.*: //"' '0\n' '' ''
 testcmd 'print last as CPU list' \
-  '$LAST taskset -pc 0 | sed "s/.*: //"' "$((CPUS-1))\n" '' ''
+  '$LAST taskset -pc $BASHPID | sed "s/.*: //"' "$((CPUS-1))\n" '' ''
 
 # CPU list -> mask
 testcmd 'set CPU list to all' \
-  '-c 0-$((CPUS-1)) taskset -p 0 | sed "s/.*: //"' "$MASK\n" '' ''
+  '-c 0-$((CPUS-1)) taskset -p $BASHPID | sed "s/.*: //"' "$MASK\n" '' ''
 testcmd 'set CPU list to first' \
-  '-c 0 taskset -p 0 | sed "s/.*: //"' '1\n' '' ''
+  '-c 0 taskset -p $BASHPID | sed "s/.*: //"' '1\n' '' ''
 testcmd 'set CPU list to first with --cpu-list' \
-  '--cpu-list 0 taskset -p 0 | sed "s/.*: //"' '1\n' '' ''
+  '--cpu-list 0 taskset -p $BASHPID | sed "s/.*: //"' '1\n' '' ''
 testcmd 'set CPU list to last' \
-  '-c $((CPUS-1)) taskset -p 0 | sed "s/.*: //"' "$LAST\n" '' ''
+  '-c $((CPUS-1)) taskset -p $BASHPID | sed "s/.*: //"' "$LAST\n" '' ''
 
 # CPU list -> CPU list
 skipnot [ $CPUS -gt 5 ]
 testcmd 'even CPU list' \
-  '-c $(seq -s, 0 2 $CPUS) taskset -pc 0 | sed "s/.*: //"' \
+  '-c $(seq -s, 0 2 $CPUS) taskset -pc $BASHPID | sed "s/.*: //"' \
   "0-$((($CPUS-1)&~1)):2\n" '' ''
 
 # Prints as 0,1-5:2, not 0,1,3,5, since 1 not consumed as part of a
 # range starting at 0.
 skipnot [ $CPUS -gt 5 ]
 testcmd 'CPU list printing not greedy' \
-  '-c 0,1-5:2 taskset -pc 0 | sed "s/.*: //"' '0,1-5:2\n' '' ''
+  '-c 0,1-5:2 taskset -pc $BASHPID | sed "s/.*: //"' '0,1-5:2\n' '' ''
 
 testcmd "long mask doesn't segfault" \
   '$(printf %99999s | tr \  0)f echo; echo $?' '\n0\n' '' ''
