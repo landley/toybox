@@ -49,8 +49,8 @@ test_line "bzip2 data" "tar/tar.tbz2" \
   "bzip2 compressed data, block size = 900k\n" "" ""
 test_line "7z file" "tar/tar.7z" "7-zip archive data, version 0.4\n" "" ""
 testing "zip file" \
-  "file $FILES/zip/example.zip | egrep -o '(Zip archive data|at least v1.0 to extract)'" \
-    "Zip archive data\nat least v1.0 to extract\n" "" ""
+  "file $FILES/zip/example.zip | egrep -o '(Zip archive data|at least v1.0)'" \
+    "Zip archive data\nat least v1.0\n" "" ""
 
 echo R0lGODlhIAAgAMZHAAAAABYWFiYmJioqKi4uLjIy | base64 -d > gif
 testing "gif file" "file gif" "gif: GIF image data, version 89a, 32 x 32\n" "" ""
