@@ -44,18 +44,13 @@ fi
 
 # Helper functions
 
-skip_all()
-{
-  echo "$SHOWSKIP: $CMDNAME ($1)"
-  touch ../continue
-  exit 0
-}
-
+# Wrapper for "testing", adds command name being tested to start of command line
+testcmd() { wrong_args "$@"; testing "$1" "\"$C\" $2" "$3" "$4" "$5"; }
+tst() { testing "$1" "$2" "43" '' ''; }
+tsc() { testcmd "$1" "$2" "$3" '' ''; }
+skip_all() { echo "$SHOWSKIP: $CMDNAME ($1)"; touch ../continue; exit 0; }
 # Check if VERBOSE= contains a given string. (This allows combining.)
-verbose_has()
-{
-  [ "${VERBOSE/$1/}" != "$VERBOSE" ]
-}
+verbose_has() { [ "${VERBOSE/$1/}" != "$VERBOSE" ]; }
 
 wrong_args()
 {
@@ -68,10 +63,7 @@ wrong_args()
 }
 
 # Announce success
-do_pass()
-{
-  verbose_has nopass || printf "%s\n" "$SHOWPASS: $NAME"
-}
+do_pass() { verbose_has nopass || printf "%s\n" "$SHOWPASS: $NAME"; }
 
 # Announce failure and handle fallout for txpect
 do_fail()
@@ -170,12 +162,7 @@ testing()
 }
 
 # Wrapper for "testing", adds command name being tested to start of command line
-testcmd()
-{
-  wrong_args "$@"
-
-  testing "$1" "\"$C\" $2" "$3" "$4" "$5"
-}
+testcmd() { wrong_args "$@"; testing "$1" "\"$C\" $2" "$3" "$4" "$5"; }
 
 utf8locale()
 {
