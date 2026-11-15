@@ -45,18 +45,20 @@ fi
 # Helper functions
 
 # Wrapper for "testing", adds command name being tested to start of command line
-testcmd() { wrong_args "$@"; testing "$1" "\"$C\" $2" "$3" "$4" "$5"; }
-tst() { testing "$1" "$2" "43" '' ''; }
-tsc() { testcmd "$1" "$2" "$3" '' ''; }
+testcmd() { wrong_args 5 "$@"; testing "${1:-$2}" "\"$C\" $2" "$3" "$4" "$5"; }
+tst() { wrong_args 3 "$@"; testing "$1" "$2" "$3" '' ''; }
+tsc() { wrong_args 3 "$@"; testcmd "$1" "$2" "$3" '' ''; }
 skip_all() { echo "$SHOWSKIP: $CMDNAME ($1)"; touch ../continue; exit 0; }
 # Check if VERBOSE= contains a given string. (This allows combining.)
 verbose_has() { [ "${VERBOSE/$1/}" != "$VERBOSE" ]; }
 
 wrong_args()
 {
-  if [ $# -ne 5 ]
+  local COUNT="$1"
+  shift
+  if [ $# -ne $COUNT ]
   then
-    printf "%s\n" "Test '$1' has $# arguments" >&2
+    printf "%s\n" "Test '$1' has $# arguments (not $COUNT)" >&2
     for ((i=1;i<=$#;i++)); do echo "$i:'${@:$i:1}'" >&2; done
     exit 1
   fi
@@ -120,10 +122,10 @@ toyonly()
 # Takes five arguments: "name" "command" "result" "infile" "stdin"
 testing()
 {
-  wrong_args "$@"
+  wrong_args 5 "$@"
 
-  [ -z "$1" ] && NAME="$2" || NAME="$1"
-  [ "${NAME#$CMDNAME }" == "$NAME" ] && NAME="$CMDNAME $1"
+  [ ${#1} -eq 0 ] && NAME="$2" || NAME="$1"
+  [ "${NAME#$CMDNAME }" == "$NAME" ] && NAME="$CMDNAME $NAME"
 
   [ -n "$DEBUG" ] && set -x
 
@@ -160,9 +162,6 @@ testing()
 
   return 0
 }
-
-# Wrapper for "testing", adds command name being tested to start of command line
-testcmd() { wrong_args "$@"; testing "$1" "\"$C\" $2" "$3" "$4" "$5"; }
 
 utf8locale()
 {
