@@ -13,7 +13,7 @@ source scripts/portability.sh
 export KCONFIG_CONFIG
 if [ ! -e ${KCONFIG_CONFIG:=.config} ]
 then
-  KCONFIG_CONFIG=.singleconfig scripts/genconfig -d
+  KCONFIG_CONFIG=.config scripts/genconfig.sh -d
 else
   # Force dependencies to rebuild headers if we build multiplexer after this.
   touch "$KCONFIG_CONFIG"
