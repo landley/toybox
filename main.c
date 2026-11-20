@@ -188,7 +188,6 @@ void check_help(char **arg)
     // Lie to autoconf when it asks stupid questions, so configure regexes
     // that look for "GNU sed version %f" greater than some old buggy number
     // don't fail us for not matching their narrow expectations.
-    *toybuf = 0;
     if (flags&TOYFLAG_AUTOCONF)
       sprintf(toybuf, " (is not GNU %s 9.0)", toys.which->name);
     xprintf("toybox %s%s\n", toybox_version, toybuf);
@@ -236,12 +235,17 @@ void toy_init(struct toy_list *which, char *argv[])
 {
   void *oldwhich = toys.which;
 
+  if (oldwhich) {
+    memset(toybuf, 0, sizeof(toybuf));
+    memset(&toys, 0, offsetof(struct toy_context, rebound));
+    memset(&this, 0, sizeof(this));
+  }
+
   // Drop permissions for non-suid commands.
   if (CFG_TOYBOX_SUID) {
-    if (!toys.which) toys.which = toy_list;
-
     uid_t uid = getuid(), euid = geteuid();
 
+    if (!oldwhich) toys.which = toy_list; // for error messages
     if (!(which->flags & TOYFLAG_STAYROOT)) {
       if (uid != euid) {
         if (setuid(uid)) perror_exit("setuid %d->%d", euid, uid); // drop root
@@ -257,9 +261,6 @@ void toy_init(struct toy_list *which, char *argv[])
       help_exit("Not root");
     }
   }
-
-  memset(&toys, 0, offsetof(struct toy_context, rebound));
-  if (oldwhich) memset(&this, 0, sizeof(this));
 
   // Continue to portion of init needed by standalone commands
   toy_singleinit(which, argv);

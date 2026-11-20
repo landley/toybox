@@ -122,7 +122,7 @@ extern struct toy_context {
   struct arg_list *xexit;  // atexit() functions for xexit(), set by sigatexit()
   void *stacktop;          // nested toy_exec() call count, or 0 if vforked
   int envc;                // Count of original environ entries
-  int old_umask;           // Old umask preserved by TOYFLAG_UMASK
+  short old_umask;         // Old umask preserved by TOYFLAG_UMASK
   short signal;            // generic_signal() records what signal it saw here
   int signalfd;            // and writes signal to this fd, if set
 } toys;
