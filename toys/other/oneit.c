@@ -118,7 +118,7 @@ void oneit_main(void)
       setsid();
 
       // Can't xexec() here, we vforked so we don't want to error_exit().
-      toy_exec(toys.optargs);
+      if (CFG_TOYBOX_FORK) toy_exec(toys.optargs);
       execvp(*toys.optargs, toys.optargs);
       perror_msg("%s not in PATH=%s", *toys.optargs, getenv("PATH"));
 
