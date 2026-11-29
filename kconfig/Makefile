@@ -5,25 +5,15 @@
 KCONFIG_TOP = Config.in
 KCONFIG_PROJECT = ToyBox
 obj = ./kconfig
-PHONY += clean help oldconfig menuconfig config
+PHONY += clean help menuconfig
 
 menuconfig: $(obj)/mconf $(KCONFIG_TOP)
 	scripts/genconfig.sh
 	$< $(KCONFIG_TOP)
 
-config: $(obj)/conf $(KCONFIG_TOP)
-	scripts/genconfig.sh
-	$< $(KCONFIG_TOP)
-
-oldconfig: $(obj)/conf $(KCONFIG_TOP)
-	scripts/genconfig.sh
-	$< -o $(KCONFIG_TOP)
-
 # Help text used by make help
 help::
-	@echo  '  config	  - Update current config utilising a line-oriented program'
 	@echo  '  menuconfig	  - Update current config utilising a menu based program'
-	@echo  '  oldconfig	  - Update current config utilising a provided .config as base'
 
 # Cheesy build
 

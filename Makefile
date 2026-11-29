@@ -19,7 +19,7 @@ toybox generated/unstripped/toybox: $(KCONFIG_CONFIG) *.[ch] lib/*.[ch] toys/*/*
 
 .PHONY: clean distclean baseline bloatcheck install install_flat \
 	uninstall uninstall_flat tests help change defconfig \
-	list list_example list_pending root run_root \
+	list list_example list_pending root run_root config oldconfig \
 	defconfig randconfig allyesconfig allnoconfig silentoldconfig \
 	macos_defconfig bsd_defconfig android_defconfig
 
@@ -47,6 +47,12 @@ allyesconfig:
 
 allnoconfig:
 	scripts/genconfig.sh -n
+
+config:
+	scripts/genconfig.sh -c
+
+oldconfig:
+	scripts/genconfig.sh -o
 
 silentoldconfig:
 	KCONFIG_ALLCONFIG=$(KCONFIG_CONFIG) scripts/genconfig.sh -d

@@ -325,13 +325,14 @@ void read_dotconfig(struct kconfig *klist, FILE *fp)
 int main(int argc, char *argv[])
 {
   struct kconfig *kc = read_Config("Config.in", 0), *kk, *kt;
-  char *ss = argv[1], *rr = "ndyrhmc", *tt, *esc = "\n\\\"", buf[64];
+  char *ss = argv[1], *rr = "ndyrhmco", *tt, *esc = "\n\\\"", buf[64];
+  struct scene { struct scene *next; char *seen; } *seen = 0, *sen;
   time_t t = time(0);
   unsigned type;
   FILE *fp;
   int ii, min, max;
 
-  if (argc!=2 || *ss!='-' || (!ss[1] || !(tt = strchr(rr, ss[1]),ss[1]))||ss[2])
+  if (argc!=2 || *ss!='-' || (!ss[1] || !(tt = strchr(rr, ss[1]))||ss[2]))
     error_exit("Need -[%s]\n", rr);
   cfgtype = tt-rr;
   if (cfgtype>3) cfgtype = 1; // interactive config falls back to defconfig
@@ -357,69 +358,95 @@ int main(int argc, char *argv[])
     read_dotconfig(kc, fp);
   }
 
-  // menuconfig
-  if (*tt=='m') {
+  if (strchr("mco", *tt))
     if ((fp = fopen(getenv("KCONFIG_CONFIG") ? : ".config", "r")))
       read_dotconfig(kc, fp);
 
-  // TODO oldconfig, indent, hidden or dependency-forced symbols
+  // menuconfig
+  if (*tt=='m') printf("TODO: -m\n");
+
+  // TODO oldconfig
   // old style interactive config
-  } else if (*tt=='c') for (kk = kc; kk; kk = kk->next) {
+  else if (*tt=='c' || *tt=='o') for (rr = 0, kk = kc; kk; kk = kt) {
+    kt = kk->next;
     if (!kk->prompt || !*kk->prompt) continue;
+
+    // Determine indentation level
+    while (seen && (!kk->depend || (strncmp(kk->depend, seen->seen,
+      ii = strcspn(kk->depend, " ")) || seen->seen[ii])))
+    {
+      rr = (void *)seen;
+      seen = seen->next;
+      free(rr);
+    }
+    if (!depends(kc, kk)) continue;
+    if (*tt=='o') {
+      if (!strcmp(kk->type, "choice")) {
+        for (ii = 0; !strcmp(kt->type, "bool"); kt = kt->next) ii += !kt->value;
+        if (!ii) continue;
+        kt = kk->next;
+      } else if (kk->value) continue;
+    }
+    if (kk->symbol) {
+      rr = (void *)seen;
+      if (!(seen = malloc(sizeof(*seen)))) error_exit("malloc");
+      seen->next = (void *)rr;
+      seen->seen = kk->symbol;
+    }
+
+    // Display prompt
     if ((ii = strany(kk->type, (char *[]){"comment", "menu", 0}))) {
-      dprintf(2, (char *[]){"%s\n", "*\n%s\n*\n", 0}[ii-1], kk->prompt);
+      if (*tt!='o')
+        dprintf(2, (char *[]){"%s\n", "*\n%s\n*\n", 0}[ii-1], kk->prompt);
       continue;
     }
     if (!strcmp(kk->type, "choice")) {
       dprintf(2, "%s\n", kk->prompt ? : "ERROR");
       if (!kk->def && !(kk->def = kk->next->symbol)) error_exit("tilt");
-      for (ii = 0, kt = kk; (kt = kt->next) && !strcmp(kt->type, "bool");)
+      for (ii = 0; !strcmp(kt->type, "bool"); kt = kt->next)
         dprintf(2, "%c %d. %s\n", " >"[!strcmp(kk->def, kt->symbol)], ++ii,
           kt->prompt);
       min = 1;
       dprintf(2, "Choice [1-%d?]: ", max = ii);
     } else {
       if (!strcmp(kk->type, "bool"))
-        sprintf(tt = buf, "%s/?", (kk->def && *kk->def=='y') ? "Y/n" : "N/y");
+        sprintf(rr = buf, "%s/?", value(kk) ? "Y/n" : "N/y");
       else if (!strcmp(kk->type, "int")) {
         if (kk->min)
           sprintf(buf, "%d-%d:", min = atoi(kk->min), max = atoi(kk->max));
         else min = 0, max = INT_MAX, *buf = 0;
         ii = min;
         if (kk->def) ii = atoi(kk->def);
-        sprintf((tt = buf)+strlen(buf), "%d", ii);
-      } else if (!strcmp(kk->type, "string")) tt = kk->def ? : "";
+        sprintf((rr = buf)+strlen(buf), "%d", ii);
+      } else if (!strcmp(kk->type, "string")) rr = kk->def ? : "";
       else continue;
-      dprintf(2, "%s (%s) [%s] ", kk->prompt, kk->symbol, tt);
-    }
-    dprintf(2, "\n");
-
-/* 
-      if (!(ss = kk->symbol)) continue;
-      if (*kk->type=='b') {
-        printf((depends(kc, kk) && value(kk))
-          ? "CONFIG_%s=y\n" : "# CONFIG_%s is not set\n", ss);
-      } else if (*kk->type=='s')
-        printf("CONFIG_%s=\"%s\"\n", ss, kk->value ? : kk->def ? : "");
-      else printf("CONFIG_%s=%d\n", ss, value(kk));
+      for (ii = 0, sen = seen; sen; sen = sen->next) ii++;
+      dprintf(2, "% *s%s (%s) [%s] ", 2*(ii-1), "", kk->prompt, kk->symbol, rr);
     }
 
-     if (askcfg && !kk->value) {
-        val = value(kk);
-        sdef = kk->value ? : kk->def ? : "";
-        sprintf(buf, "%c/%c/?", "Yy"[!val], "nN"[!val]);
-        if (ty=='i') sprintf(buf, "%d", val);
-        printf("%s (%s) [%s] ", kk->prompt, kk->symbol, ty=='s' ? sdef : buf);
- 
-indentation for dependent symbols
-blah (BLAH) [500]
-Security Blanket
-> 1. None (TOYBOX_LSM_NONE)
-  2. SELinux support (TOYBOX_SELINUX)
-  3. SMACK support (TOYBOX_SMACK)
-choice[1-3?]: x
-string (STRING) [string]
-*/
+    // Read input
+    if (!(rr = getrimline(stdin))) error_exit("abort");
+    if (!*rr) {
+      free(rr);
+      continue;
+    }
+    if (*rr=='?') {
+      dprintf(2, "%s\n", kk->help);
+      kt = kk;
+    } else if (strchr("ci", *kk->type)) {
+      if (strcspn(rr+(*rr=='-'), "0123456789") ||
+        (ii = atoi(rr))<min || ii>max) kt = kk;
+      else if (*kk->type=='i') bump(&kk->value, &rr);
+      else {
+        while (ii--) kk = kk->next;
+        set_val(kk, "y");
+      }
+    } else if (*kk->type=='s') bump(&kk->value, &rr);
+    else if (strchr("yn", (*rr = tolower(*rr)))) {
+      rr[1] = 0;
+      bump(&kk->value, &rr);
+    } else kt = kk;
+    free(rr);
   }
 
 
