@@ -295,10 +295,9 @@ static int cp_node(struct dirtree *try)
         if (S_ISLNK(try->st.st_mode)) fstat(fdin, &try->st);
         fdout = openat(cfd, catch, O_RDWR|O_CREAT|O_TRUNC, try->st.st_mode);
         if (fdout >= 0) {
-          xsendfile(fdin, fdout);
+          if (0>sendfile_len(fdin, fdout, -1, 0)) break;
           err = 0;
         }
-
         cp_xattr(fdin, fdout, catch);
       }
       if (fdin != -1) close(fdin);
@@ -306,7 +305,7 @@ static int cp_node(struct dirtree *try)
   }
 
   // Did we make a thing?
-  if (fdout != -1) {
+  if (!err && fdout!=-1) {
     // Inability to set --preserve isn't fatal, some require root access.
 
     // ownership
