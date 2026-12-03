@@ -42,6 +42,7 @@ static void keccak(unsigned long long *a)
   unsigned long long b[5] = {0}, t;
   int i, x, y;
 
+  if (IS_BIG_ENDIAN) for (i = 0; i<25; i++) a[i] = bswap_64(a[i]);
   for (i = 0; i < 24; i++) {
     for (x = 0; x<5; x++) for (b[x] = 0, y = 0; y<25; y += 5) b[x] ^= a[x+y];
     for (x = 0; x<5; x++) for (y = 0; y<25; y += 5) {
@@ -59,6 +60,7 @@ static void keccak(unsigned long long *a)
     }
     *a ^= TT.rc[i];
   }
+  if (IS_BIG_ENDIAN) for (i = 0; i<25; i++) a[i] = bswap_64(a[i]);
 }
 
 static void do_sha3sum(int fd, char *name)
