@@ -334,7 +334,7 @@ else
         -nographic -no-reboot -kernel '"$DIR"'/linux-kernel $INITRD \
         ${DTB:+-dtb '"$DIR"'/linux.dtb} \
         "-append \"HOST=$CROSS console=$KARGS \$KARGS\"" &&
-      echo "echo -e '\\e[?7h'"
+      echo "echo -ne '\\e[?7h'"
     } > "$OUTPUT"/run-qemu.sh &&
     chmod +x "$OUTPUT"/run-qemu.sh || exit 1
   fi
