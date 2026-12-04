@@ -3,7 +3,7 @@
 #testing "name" "command" "result" "infile" "stdin"
 
 # This command inherently cares about endianness, so adjust
-[ "$(file "$(type -P file)" | grep -om1 LSB)" = LSB ] && LSB=1
+[ "$(file -L "$(type -P file)" | grep -om1 LSB)" = LSB ] && LSB=1
 
 REV()
 {
