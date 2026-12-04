@@ -407,14 +407,20 @@ int utf8towc(unsigned *wc, char *str, unsigned len)
 char *strlower(char *s)
 {
   char *try, *new;
-  int len, mlen = (strlen(s)|7)+9;
+  int len, mlen = (strlen(s)|7)+8;
   unsigned c;
 
   try = new = xmalloc(mlen);
 
   while (*s) {
+    // Case conversion can expand utf8 representation, but we allocated extra
+    // mlen space above so should almost never need to realloc
+    if (mlen < (len = new-try)+5) {
+      try = xrealloc(try, mlen = len+16);
+      new = try+len;
+    }
 
-    if (1>(len = utf8towc(&c, s, MB_CUR_MAX))) {
+    if (1>(len = utf8towc(&c, s, 4))) {
       *(new++) = *(s++);
 
       continue;
@@ -432,8 +438,8 @@ char *strlower(char *s)
     new += len;
 
     // Case conversion can expand utf8 representation, but with extra mlen
-    // space above we should basically never need to realloc
-    if (mlen > (len = new-try)+4) continue;
+    // space above we should almost never need to realloc
+    if (mlen > (len = new-try)+5) continue;
     try = xrealloc(try, mlen = len+16);
     new = try+len;
   }
