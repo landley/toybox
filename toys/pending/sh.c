@@ -2511,12 +2511,12 @@ barf:
             if (slice[1]=='#') break;
           }
 
-// TODO ${x@QEPAa} Q=$'blah' E=blah without the $'' wrap, P=expand as $PS1
+// TODO ${x@Aa}
 //   A=declare that recreates var a=attribute flags
 //   x can be @*
-        // UuLQEPAa
         } else if (*slice=='@') {
-          if ((cc = *++slice)=='P') {
+          // UuLQEPAa
+          if ((cc = *++slice)=='P') { // expand as $PS1 prompt
             for (ss = 0, xx = strlen(ifs)+1; (ss = xrealloc(ss, xx += 64));)
               if (xx>(yy = get_prompt(ss, xx, ifs))) break;
             ss[yy] = 0;
@@ -2536,10 +2536,36 @@ barf:
               memcpy(ss = ifs+yy, toybuf, dd = ll);
             }
             if (cc=='u') break;
-          } else if (cc=='E') {
-            for (s = ifs, xx = 0; *s; jj++) xx += unescape2(ifs+xx, &s, 0);
+          } else if (cc=='E') { // as $'value'
+            for (s = ifs, xx = 0; *s;) xx += unescape2(ifs+xx, &s, 0);
             ifs[xx] = 0;
-//          } else if (cc=='Q') {
+          } else if (cc=='Q') {
+            jj = xx = dd = 0;
+            kk = sprintf(ss = xmalloc(64), "$'");
+            for (;;) {
+              if (kk+5>xx) ss = xrealloc(ss, xx += 64);
+              if (!(cc = ifs[jj])) {
+                strcpy(push_arg(delete, ifs = ss)+kk, "'");
+                ifs += !dd;
+
+                break;
+              }
+              if (1<(yy = getutf8(ifs+jj, 4, 0))) {
+                memcpy(ss+kk, ifs+jj, yy);
+                jj += yy;
+                kk += yy;
+              } else {
+                jj++;
+                if (cc<32 || cc>126 || cc=='\'' || cc=='\\') {
+                  dd = 1;
+                  kk += sprintf(ss+kk, "\\%c",
+                    "\0E\'\\"[1+stridx("\e\'\\", cc)] ? : rescape(cc));
+                  if (!ss[kk-1]) kk += sprintf(ss + --kk, "%03o", cc);
+
+                } else ss[kk++] = cc;
+              }
+            }
+
 //            for (jj = xx = 0; ifs[jj]; jj++) 
 //for (s = str+ii; *s != '\''; oo += wcrtomb(new+oo, unescape2(&s, 0),0));
 //ii = s-str+1;

@@ -412,8 +412,7 @@ static void sed_line(char **pline, long plen)
       for (i = off = tilt = 0; i<len; i++) {
         lit = 0;
         toybuf[tilt = off++] = '\\';
-        x = rescape(line[i]);
-        if (x && x!='e') toybuf[off++] = x;
+        if ((x = rescape(line[i]))) toybuf[off++] = x;
         else if ((x = line[i])<' ' || x>126)
           off += sprintf(toybuf+off, "%03o", x);
         else {

@@ -605,7 +605,7 @@ void ls_main(void)
   if (FLAG(w)) TT.screen_width = TT.w+2;
   else terminal_size(&TT.screen_width, NULL);
   if (TT.screen_width<2) TT.screen_width = 2;
-  if (FLAG(b)) TT.escmore = " \\";
+  if (FLAG(b)) TT.escmore = " \\'";
 
   // The optflags parsing infrastructure should really do this for us,
   // but currently it has "switch off when this is set", so "-dR" and "-Rd"

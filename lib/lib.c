@@ -469,7 +469,7 @@ char *chomp(char *s)
 // return escape letter that produces a low ascii char, or zero
 int rescape(char c)
 {
-  return "\0\\abefnrtv"[1+stridx("\\\a\b\e\f\n\r\t\v", c)];
+  return "\0\\abfnrtv"[1+stridx("\\\a\b\f\n\r\t\v", c)];
 }
 
 // convert char after \ to escaped version, or return 0 if unrecognized
