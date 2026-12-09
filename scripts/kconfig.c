@@ -21,7 +21,7 @@ menu/choice
   [config...]
 endmenu/endchoice
 
-# bool without a string is invisible, no prompt just help text
+# bool without "string" is invisible, no prompt just help text
 */
 
 // Data we're collecting about each entry
@@ -30,7 +30,6 @@ struct kconfig {
   char *symbol, *value, *type, *prompt, *def, *depend, *help, *min, *max;
 };
 
-// 0 = allnoconfig, 1 = defconfig, 2 = allyesconfig, 4 = randconfig
 int cfgtype;
 
 __attribute__((format(printf, 1, 2))) _Noreturn void error_exit(char *msg, ...)
@@ -77,7 +76,7 @@ char *trim(char *s)
   return s;
 }
 
-// Get trimmed line
+// Get line minus trailing whitespace
 char *getrimline(FILE *fp)
 {
   char *line = 0, *s;
@@ -119,7 +118,6 @@ struct kconfig *read_Config(char *name, struct kconfig *contain)
   char *line, *help = 0, *s, *ss;
   struct kconfig *kc = 0, *klist = 0, *wascontain = contain;
   int ii, jj, count = 1, hindent;
-  size_t size;
 
   if (!fp) error_exit("Can't open '%s'\n", name);
   for (; (s = line = getrimline(fp)); free(line), count++) {
@@ -230,9 +228,10 @@ int value(struct kconfig *kc)
   }
   if (*kc->type!='b') return atoi(s);
   if (kc->value) return *kc->value=='y';
-  if (cfgtype==1 || !*kc->prompt) return *s=='y';
-  if (cfgtype==3) return random()&1;
-  return !!cfgtype;
+  if (cfgtype=='d' || !*kc->prompt) return *s=='y';
+  if (cfgtype=='r') return random()&1;
+
+  return cfgtype!='n';
 }
 
 // Find symbol by name
@@ -275,6 +274,7 @@ int depends(struct kconfig *klist, struct kconfig *kc)
   return rc;
 }
 
+// Set a symbol to a value
 void set_val(struct kconfig *kk, char *val)
 {
   struct kconfig *k2;
@@ -291,7 +291,7 @@ void set_val(struct kconfig *kk, char *val)
   bump(&kk->value, &val);
 }
 
-// Set values for symbols
+// Read a .config file and call set_val() repeatedly
 void read_dotconfig(struct kconfig *klist, FILE *fp)
 {
   char *line, *s, *name, *val;
@@ -325,17 +325,15 @@ void read_dotconfig(struct kconfig *klist, FILE *fp)
 int main(int argc, char *argv[])
 {
   struct kconfig *kc = read_Config("Config.in", 0), *kk, *kt;
-  char *ss = argv[1], *rr = "ndyrhmco", *tt, *esc = "\n\\\"", buf[64];
+  char *ss = argv[1], *rr = "dhmconyr", *tt, *esc = "\n\\\"", buf[64];
   struct scene { struct scene *next; char *seen; } *seen = 0, *sen;
   time_t t = time(0);
-  unsigned type;
   FILE *fp;
   int ii, min, max;
 
   if (argc!=2 || *ss!='-' || (!ss[1] || !(tt = strchr(rr, ss[1]))||ss[2]))
     error_exit("Need -[%s]\n", rr);
-  cfgtype = tt-rr;
-  if (cfgtype>3) cfgtype = 1; // interactive config falls back to defconfig
+  cfgtype = strchr("nyr", *tt) ? *tt : 'd';
 
   // Emit help.h instead of .config
   if (*tt=='h') {
@@ -421,7 +419,7 @@ int main(int argc, char *argv[])
       } else if (!strcmp(kk->type, "string")) rr = kk->def ? : "";
       else continue;
       for (ii = 0, sen = seen; sen; sen = sen->next) ii++;
-      dprintf(2, "% *s%s (%s) [%s] ", 2*(ii-1), "", kk->prompt, kk->symbol, rr);
+      dprintf(2, "%*s%s (%s) [%s] ", 2*(ii-1), "", kk->prompt, kk->symbol, rr);
     }
 
     // Read input
