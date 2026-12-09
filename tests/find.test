@@ -166,3 +166,6 @@ skipnot [ "$(uname)" != "Darwin" ]  # Darwin's towlower() is broken.
 testing 'strlower edge case' \
   'touch aaaaaⱥⱥⱥⱥⱥⱥⱥⱥⱥ; find . -iname aaaaaȺȺȺȺȺȺȺȺȺ' './aaaaaⱥⱥⱥⱥⱥⱥⱥⱥⱥ\n' \
   '' ''
+# This is just to make sure case expansion doesn't trigger ASAN
+testing 'bigger strlower edge case' \
+  'find . -maxdepth 1 -iname "$(for i in $(seq 0 127); do echo -n Ⱥ; done; for i in $(seq 0 255); do echo -en '\xff'; done)"' '' '' ''
