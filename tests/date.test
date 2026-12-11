@@ -100,3 +100,5 @@ testing "round trip" 'TZ=$tz date -d "$(TZ=$tz date -d @1598476818)"' \
 
 toyonly testcmd "-D with -d" "-uD '%s' -d '1234567890'" \
   "Fri Feb 13 23:31:30 UTC 2009\n" "" ""
+
+tsc "overload" 'date -d @123456789999999999 2>/dev/null || echo bad' 'bad\n'

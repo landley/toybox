@@ -66,9 +66,10 @@ GLOBALS(
 )
 
 // Handles any leading `TZ="blah" ` in the input string.
-static void parse_date(char *str, time_t *t)
+static time_t parse_date(char *str)
 {
   char *new_tz = NULL, *old_tz QUIET, *s = str;
+  time_t tt;
 
   if (!strncmp(str, "TZ=\"", 4)) {
     // Extract the time zone and skip any whitespace.
@@ -82,19 +83,23 @@ static void parse_date(char *str, time_t *t)
     setenv("TZ", new_tz, 1);
     tzset();
   }
-  time(t);
-  xparsedate(str, t, &TT.nano, 1);
+  time(&tt);
+  xparsedate(str, &tt, &TT.nano, 1);
   if (new_tz) {
     if (old_tz) setenv("TZ", old_tz, 1);
     else unsetenv("TZ");
   }
+
+  return tt;
 }
 
 // Print strftime plus %N and %:z escape(s). Note: modifies fmt in those cases.
-static void puts_time(char *fmt, struct tm *tm)
+static void puts_time(char *fmt, time_t tt)
 {
   char *s, *snap, *out;
+  struct tm *tm = localtime(&tt);
 
+  if (!tm) error_exit("bad @%lld", (long long)tt);
   for (s = fmt;;s++) {
     long n = 0;
 
@@ -134,8 +139,8 @@ static void puts_time(char *fmt, struct tm *tm)
 void date_main(void)
 {
   char *setdate = *toys.optargs, *format_string = "%a %b %e %H:%M:%S %Z %Y",
-    *tz = NULL;
-  time_t t;
+    *tz = 0;
+  time_t tt;
 
   if (FLAG(I)) {
     char *iso_formats[] = {"%F","%FT%H%:z","%FT%R%:z","%FT%T%:z","%FT%T,%N%:z"};
@@ -156,8 +161,8 @@ void date_main(void)
       struct tm tm = {};
       char *s = strptime(TT.d, TT.D+(*TT.D=='+'), &tm);
 
-      t = (s && !*s) ? xvali_date(&tm, s) : xvali_date(0, TT.d);
-    } else parse_date(TT.d, &t);
+      tt = (s && !*s) ? xvali_date(&tm, s) : xvali_date(0, TT.d);
+    } else tt = parse_date(TT.d);
   } else {
     struct timespec ts;
     struct stat st;
@@ -167,7 +172,7 @@ void date_main(void)
       ts = st.st_mtim;
     } else clock_gettime(CLOCK_REALTIME, &ts);
 
-    t = ts.tv_sec;
+    tt = ts.tv_sec;
     TT.nano = ts.tv_nsec;
   }
 
@@ -186,13 +191,12 @@ void date_main(void)
   else {
     struct timeval tv;
 
-    parse_date(setdate, &t);
-    tv.tv_sec = t;
+    tv.tv_sec = tt = parse_date(setdate);
     tv.tv_usec = TT.nano/1000;
     if (settimeofday(&tv, NULL) < 0) perror_msg("cannot set date");
   }
 
-  puts_time(format_string, localtime(&t));
+  puts_time(format_string, tt);
 
   if (FLAG(u)) {
     if (tz) setenv("TZ", tz, 1);
