@@ -49,9 +49,8 @@ do_loudly()
   "$@"
 }
 
-# --as-needed removes libraries we don't use any symbols out of, but the
-# compiler has no way to ignore a library that doesn't exist, so detect
-# and skip nonexistent libraries for it (probing in parallel).
+# --as-needed removes libraries we don't use any symbols out of, but still
+# errors on libraries that don't exit, so detect and skip nonexistent libraries.
 LIBRARIES=$(
   [ -z "$V" ] && X=/dev/null || X=/dev/stderr
   for i in util crypt m resolv selinux smack attr crypto z log iconv tls ssl
@@ -200,6 +199,15 @@ then
 else
   rm -f "$GENDIR"/zhelp.h
 fi
+
+# Create list of ARPHRD entries for ethernet tools
+ARPHRD="$(cc -E - <<< '#include <net/if_arp.h>' 2>/dev/null | sed -n 's/^[^/]*\(\/.*net\/if_arp\.h\).*/\1/p;T;q')"
+[ ! -e "$ARPHRD" ] && touch "$GENDIR"/arphrd.h ||
+sed -n \
+  's/.*#define[ \t]*ARPHRD_\(.[^ \t]*\)[ \t]*\([1-9][0-9]*\).*/{"\1",\2},/p' \
+  "$ARPHRD" | tr \[\\nA-Z] \[\ a-z] | fmt | \
+  sed 's/"netrom"/"generic"/' > "$GENDIR"/arphrd.h || exit 1
+unset ARPHRD
 
 [ -n "$NOBUILD" ] && exit 0
 

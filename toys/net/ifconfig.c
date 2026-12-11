@@ -103,14 +103,6 @@ static void display_ifconfig(char *name, int always, unsigned long long val[])
 {
   struct ifreq ifre;
   struct sockaddr_in *si = (void *)&ifre.ifr_addr;
-  struct {
-    int type;
-    char *title;
-  } types[] = {
-    {ARPHRD_LOOPBACK, "Local Loopback"}, {ARPHRD_ETHER, "Ethernet"},
-    {ARPHRD_PPP, "Point-to-Point Protocol"}, {ARPHRD_INFINIBAND, "InfiniBand"},
-    {ARPHRD_SIT, "IPv6-in-IPv4"}, {-1, "UNSPEC"}
-  };
   int i;
   char *pp;
   FILE *fp;
@@ -141,9 +133,9 @@ static void display_ifconfig(char *name, int always, unsigned long long val[])
   if (FLAG(S))
     for (i=0; i<6; i++) printf(":%02x"+!i, ifre.ifr_hwaddr.sa_data[i]);
   else {
-    for (i=0; i < ARRAY_LEN(types)-1; i++)
-      if (ifre.ifr_hwaddr.sa_family == types[i].type) break;
-    xprintf("%-9s Link encap:%s  ", name, types[i].title);
+    for (i = 0; arphrd_list[i].type; i++)
+      if (ifre.ifr_hwaddr.sa_family == arphrd_list[i].type) break;
+    xprintf("%-9s Link encap:%s  ", name, arphrd_list[i].name);
     if(ifre.ifr_hwaddr.sa_family == ARPHRD_ETHER) {
       xprintf("HWaddr ");
       for (i=0; i<6; i++) xprintf(":%02x"+!i, ifre.ifr_hwaddr.sa_data[i]);

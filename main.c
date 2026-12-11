@@ -20,6 +20,10 @@ struct toy_list toy_list[] = {
 #include "generated/newtoys.h"
 };
 
+struct arphrd_list arphrd_list[] = {
+#include "generated/arphrd.h"
+{"generic",0} };
+
 // global context for this command.
 
 struct toy_context toys;
