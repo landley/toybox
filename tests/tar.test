@@ -443,6 +443,9 @@ testing '-p overrides umask' \
   'umask 0022 && rm -rf dir && mkdir dir && tar xpf $FILES/tar/dir.tar && stat -c%A dir dir/file' \
   'drwxrwxrwx\n-rwxrwxrwx\n' '' ''
 
+NOSPACE=1 tsc 'mtime overflow' 'tvf "$FILES"/tar/bigmtime.tar' \
+  '-rw-r--r-- 0/0 0 9187201950435737471 a.txt\n'
+
 if false
 then
 # Sequencing issues that leak implementation details out the interface

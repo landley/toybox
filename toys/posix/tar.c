@@ -922,7 +922,8 @@ static void unpack_tar(char *first)
     if (!*name) skippy(TT.hdr.size);
     else if (FLAG(t)) {
       if (FLAG(v)) {
-        struct tm *lc = localtime(TT.mtime ? &TT.mtt : &TT.hdr.mtime);
+        time_t thyme = TT.mtime ? TT.mtt : TT.hdr.mtime;
+        struct tm *lc = localtime(&thyme);
         char perm[12], gname[12];
 
         mode_to_string(TT.hdr.mode, perm);
@@ -933,9 +934,12 @@ static void unpack_tar(char *first)
           *TT.hdr.gname ? TT.hdr.gname : gname);
         if (tar.type=='3' || tar.type=='4') printf("%u,%u", maj, min);
         else printf("%9lld", TT.hdr.ssize);
-        sprintf(perm, ":%02d", lc->tm_sec);
-        printf("  %d-%02d-%02d %02d:%02d%s ", 1900+lc->tm_year, 1+lc->tm_mon,
-          lc->tm_mday, lc->tm_hour, lc->tm_min, FLAG(full_time) ? perm : "");
+        if (!lc) printf("  %lld ", (long long)thyme);
+        else {
+          sprintf(perm, ":%02d", lc->tm_sec);
+          printf("  %d-%02d-%02d %02d:%02d%s ", 1900+lc->tm_year, 1+lc->tm_mon,
+            lc->tm_mday, lc->tm_hour, lc->tm_min, FLAG(full_time) ? perm : "");
+        }
       }
       printf("%s", name);
       if (TT.hdr.link_target)
