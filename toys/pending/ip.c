@@ -895,7 +895,7 @@ static void fill_address(void *p, char *ip)
       ptr[0], ptr[1], ptr[2], ptr[3], ptr[4], ptr[5]);
 }
 
-static int get_link_info(struct nlmsghdr* h,struct linkdata* link,char **argv)
+static int get_link_info(struct nlmsghdr *h, struct linkdata *link, char **argv)
 {
   struct ifinfomsg *iface = NLMSG_DATA(h);
   struct rtattr *attr = IFLA_RTA(iface);
@@ -914,9 +914,9 @@ static int get_link_info(struct nlmsghdr* h,struct linkdata* link,char **argv)
     {NULL,-1}};
   char *lname = get_flag_string(hwtypes, iface->ifi_type, 0);
 
-  link->next = link->prev = 0;
+  memset(link, 0, sizeof(*link));
   link->iface_type = iface->ifi_type;
-  if (!lname) error_exit("Invalid link.");
+  if (!lname) lname = "TODO";
   xstrncpy(link->type, lname, IFNAMSIZ);
   free(lname);
   link->iface_idx = iface->ifi_index;
