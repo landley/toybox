@@ -512,7 +512,7 @@ static void listfiles(int dirfd, struct dirtree *indir)
     if (FLAG(Z)) printf(" %-*s "+!FLAG(l), -(int)totals[7], (char *)dt->extra);
 
     if (FLAG(l)||FLAG(o)||FLAG(n)||FLAG(g)) {
-      struct tm *tm;
+      struct tm tm;
 
       // print major/minor, or size
       if (!zap && (S_ISCHR(st->st_mode) || S_ISBLK(st->st_mode)))
@@ -524,13 +524,13 @@ static void listfiles(int dirfd, struct dirtree *indir)
       }
 
       // print time, always in --time-style=long-iso
-      tm = localtime(&(st->st_mtime));
-      strftime(tmp, sizeof(tmp), " %F %H:%M", tm);
+      if (!localtime_r(&(st->st_mtime), &tm)) memset(&tm, 0, sizeof(tm));
+      strftime(tmp, sizeof(tmp), " %F %H:%M", &tm);
       if (TT.l>1) {
         char *s = tmp+strlen(tmp);
 
-        s += sprintf(s, ":%02d.%09d ", tm->tm_sec, (int)st->st_mtim.tv_nsec);
-        strftime(s, sizeof(tmp)-(s-tmp), "%z", tm);
+        s += sprintf(s, ":%02d.%09d ", tm.tm_sec, (int)st->st_mtim.tv_nsec);
+        strftime(s, sizeof(tmp)-(s-tmp), "%z", &tm);
       }
       zprint(zap, "s ", 17+(TT.l>1)*13, (unsigned long)tmp);
     }
