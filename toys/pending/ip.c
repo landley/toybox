@@ -916,8 +916,7 @@ static int get_link_info(struct nlmsghdr *h, struct linkdata *link, char **argv)
 
   memset(link, 0, sizeof(*link));
   link->iface_type = iface->ifi_type;
-  if (!lname) lname = "TODO";
-  xstrncpy(link->type, lname, IFNAMSIZ);
+  xstrncpy(link->type, lname ? : "TODO", IFNAMSIZ);
   free(lname);
   link->iface_idx = iface->ifi_index;
   link->flags = iface->ifi_flags;
