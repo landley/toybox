@@ -28,8 +28,8 @@ TARGETS=(i686:: aarch64:eabi:
   "armv5l:eabihf:--with-arch=armv5t --with-fpu=vfpv2 --with-float=hard"
   "armv7l:eabihf:--with-arch=armv7-a --with-fpu=vfpv3-d16 --with-float=hard"
   "armv7m:eabi:--with-arch=armv7-m --with-mode=thumb --disable-libatomic --enable-default-pie"
-  armv7r:eabihf:"--with-arch=armv7-r --enable-default-pie"
-  i486:: m68k:: microblaze:: mips:: mips64:: mipsel:: or1k:: powerpc::
+  armv7r:eabihf:"--with-arch=armv7-r --enable-default-pie" i486::
+  loongarch64:: m68k:: microblaze:: mips:: mips64:: mipsel:: or1k:: powerpc::
   powerpc64:: powerpc64le:: riscv32:: riscv64:: s390x::
   sh2eb:fdpic:--with-cpu=mj2
   sh4::--enable-incomplete-targets sh4eb::--enable-incomplete-targets

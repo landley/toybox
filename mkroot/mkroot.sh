@@ -54,7 +54,7 @@ ${CROSS_COMPILE}cc --static -xc - -o /dev/null <<< "int main(void){return 0;}"||
 # ----- Create hermetic build environment
 
 rm -rf generated
-if [ -z "$NOAIRLOCK"] && [ -n "$CROSS_COMPILE" ]; then
+if [ -z "$NOAIRLOCK" ] && [ -n "$CROSS_COMPILE" ]; then
   # When cross compiling set host $PATH to binaries with known behavior by
   # - building a host toybox later builds use as their command line
   # - cherry-picking specific commands from old path via symlink
@@ -238,6 +238,9 @@ get_target_config()
     KARCH=x86 VMLINUX=bzImage
     KCONF+=,"$(be2csv UNWINDER_FRAME_POINTER PCI BLK_DEV_SD NET_VENDOR_INTEL \
       E1000 RTC_CLASS ATA{,_SFF,_BMDMA,_PIIX} SERIAL_8250{,_CONSOLE})"
+  elif [ "$CROSS" == loongarch64 ]; then
+    KARCH=loongarch KCONF="$(be2csv 64BIT CPU_HAS_LSX SYSCON_REBOOT_MODE \
+      SERIAL_{8250{,_CONSOLE},OF_PLATFORM} POWER_RESET{,_SYSCON})"
   elif [ "$CROSS" == m68k ]; then
     QEMU_M=q800 KARCH=m68k
     KCONF="$(be2csv MMU M68040 M68KFPU_EMU MAC BLK_DEV_SD MACINTOSH_DRIVERS \
