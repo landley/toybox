@@ -2565,11 +2565,6 @@ barf:
                 } else ss[kk++] = cc;
               }
             }
-
-//            for (jj = xx = 0; ifs[jj]; jj++) 
-//for (s = str+ii; *s != '\''; oo += wcrtomb(new+oo, unescape2(&s, 0),0));
-//ii = s-str+1;
-
           } else goto fail;
 
 // TODO test x can be @ or *
@@ -5125,7 +5120,6 @@ void set_main(void)
 
     // Add copies of each new argument, scheduling them for deletion.
     *arg = (struct sh_arg){0, 0};
-    arg_add(arg, cc);
     while (toys.optargs[ii])
       arg_add(arg, push_arg(&ff->pp->delete, xstrdup(toys.optargs[ii++])));
     push_arg(&ff->pp->delete, arg->v);
