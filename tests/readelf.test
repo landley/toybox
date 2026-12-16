@@ -106,7 +106,8 @@ Section Headers:
   [27] .gnu_debuglink    PROGBITS        00000000 000c60 000014 00      0   0  4
 " "" ""
 
-testing "-l" "readelf -lW $elf-short" "
+# version skew between host readelf versions: EXIDX vs ARM_EXIDX
+toyonly testing "-l" "readelf -lW $elf-short" "
 Elf file type is DYN (Shared object file)
 Entry point 0x1001
 There are 10 program headers, starting at offset 52
