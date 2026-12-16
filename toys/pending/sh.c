@@ -3173,6 +3173,7 @@ static void sh_exec(char **argv)
     }
 
     // Run builtin, exec command, or call shell script without #!
+    memset(toybuf, 0, sizeof(toybuf));
     toy_exec_which(tl, argv);
     execve(ss, argv, environ);
     // shell script without #!
