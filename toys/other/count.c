@@ -2,17 +2,18 @@
  *
  * Copyright 2002 Rob Landley <rob@landley.net>
 
-USE_COUNT(NEWTOY(count, "<0>0l", TOYFLAG_USR|TOYFLAG_BIN))
+USE_COUNT(NEWTOY(count, "ls", TOYFLAG_USR|TOYFLAG_BIN))
 
 config COUNT
   bool "count"
   default y
   help
-    usage: count [-l]
+    usage: count [-ls] [FILE...]
+
+    Like cat with a progress indicator written to stderr.
 
     -l	Long output (total bytes, human readable, transfer rate, elapsed time)
-
-    Copy stdin to stdout, displaying simple progress indicator to stderr.
+    -s	Skip past bad input data, outputting zeroes.
 */
 
 #define FOR_count
@@ -50,15 +51,20 @@ static void display(unsigned long long now)
   dprintf(2, "%llu bytes%s   \r", TT.size, toybuf+1024);
 }
 
-void count_main(void)
+void do_count(int fd, char *name)
 {
-  struct pollfd pfd = {0, POLLIN, 0};
+  struct pollfd pfd = {fd, POLLIN, 0};
+  struct stat st1, st2;
   unsigned long long now, then;
-  char *buf = xmalloc(65536);
-  int len;
+  int len, span = 512<<(FLAG(s)*7);
+  char *buf = xmalloc(span);
 
   TT.slice = (void *)toybuf;
   TT.start = now = then = millitime();
+
+  // If stdout and stderr go to the same place, only emit summary line at end
+  if (!fstat(1, &st1) && !fstat(2, &st2) && same_file(&st1, &st2))
+    then = now+INT_MAX;
 
   // poll, print if data not ready, update 4x/second otherwise
   for (;;) {
@@ -72,8 +78,17 @@ void count_main(void)
     }
     if (!(len = poll(&pfd, 1, then-now))) continue;
     if (len<0 && errno != EINTR && errno != ENOMEM) perror_exit(0);
-    if ((len = xread(0, buf, 65536))) {
-      xwrite(1, buf, len);
+    if ((len = read(fd, buf, span))) {
+      if (len<0) {
+        dprintf(2, "\n");
+        (FLAG(s) ? perror_msg : perror_exit)("read@%lld", TT.size);
+        lseek(fd, TT.size += span, SEEK_SET);
+        memset(buf, 0, span);
+      }
+      if (len != writeall(1, buf, len)) {
+        dprintf(2, "\n");
+        perror_exit("write%lld", TT.size);
+      }
       TT.size += len;
       TT.slice[63&TT.tick] += len;
       if ((now = millitime())-then<250) continue;
@@ -82,4 +97,9 @@ void count_main(void)
   }
   display(now);
   dprintf(2, "\n");
+}
+
+void count_main(void)
+{
+  loopfiles(toys.optargs, do_count);
 }
