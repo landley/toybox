@@ -3537,7 +3537,9 @@ if (DEBUG) dprintf(2, "%d %p(%d) %s word=%.*s\n", getpid(), pl, pl ? pl->type : 
     // Do we need to request another line to finish word (find ending quote)?
     if (!end) {
       if (!line) {
-        s = start;
+        if (*toybuf>253) *toybuf=')';
+        line = s = xmprintf("EOF no %c in %s", *toybuf, start);
+
         goto flush;
       }
 
