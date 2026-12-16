@@ -4371,8 +4371,8 @@ if (DEBUG) dprintf(2, "%d s=%s ss=%s ctl=%s type=%d pl=%p ff=%p\n", getpid(), (T
             if ((err = expand_arg_nobrace(&arg, *vv++, NO_SPLIT,
               &TT.ff->blk->fdelete, &arg2, 0))) break;
             s = arg.c ? *arg.v : "";
-            match = wildcard_match(TT.ff->blk->fvar, s, &arg2, 0);
-            if (match>=0 && !s[match]) break;
+            match = wildcard_match(ss = TT.ff->blk->fvar, s, &arg2, 0);
+            if (match>=0 && !ss[match]) break;
             else if (**vv++ == ')') {
               vv = 0;
               if ((TT.ff->pl = TT.ff->pl->end)->type!=2) break;

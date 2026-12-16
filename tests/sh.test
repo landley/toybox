@@ -419,6 +419,9 @@ testing "case newlines" \
   "two\n" "" ""
 testing "case block" \
   $'case X in\n  X) printf %s "X" || { echo potato;} ;;\nesac' 'X' '' ''
+testing "case ''" \
+  'A=x; case "$A" in "") echo abc;; *) echo xyz=$_;; esac' 'xyz=\n' '' ''
+
 testing 'loop in && ||' \
   'false && for i in a b c; do echo $i; done || echo no' 'no\n' '' ''
 testing "continue" 'for i in a b c; do for j in d e f; do echo $i $j; continue 2; done; done' \
