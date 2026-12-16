@@ -2,7 +2,7 @@
  *
  * Copyright 2014 Ashwini Kumar <ak.ashwini1981@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/ipcrm.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/ipcrm.html
 
 
 USE_IPCRM(NEWTOY(ipcrm, "m*M*s*S*q*Q*", TOYFLAG_USR|TOYFLAG_BIN))

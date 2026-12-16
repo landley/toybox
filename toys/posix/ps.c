@@ -2,9 +2,9 @@
  *
  * Copyright 2015 Rob Landley <rob@landley.net>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/ps.html
- * And http://kernel.org/doc/Documentation/filesystems/proc.txt Table 1-4
- * And linux kernel source fs/proc/array.c function do_task_stat()
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/ps.html
+ * and https://kernel.org/doc/Documentation/filesystems/proc.txt Table 1-4
+ * and linux kernel source fs/proc/array.c function do_task_stat()
  *
  * Deviations from posix: no -n because /proc/self/wchan exists; we use -n to
  * mean "show numeric users and groups" instead.

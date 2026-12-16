@@ -2,7 +2,7 @@
  *
  * Copyright 2014 Felix Janda <felix.janda@posteo.de>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/iconv.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/iconv.html
  *
  * Deviations from posix: no idea how to implement -l
 

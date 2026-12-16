@@ -3,7 +3,7 @@
  * Copyright 2015 Rob Landley <rob@landley.net>
  * Copyright 2019 Jarno Mäkipää <jmakip87@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/vi.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/vi.html
 
 USE_VI(NEWTOY(vi, ">1s:c:", TOYFLAG_USR|TOYFLAG_BIN))
 

@@ -2,7 +2,7 @@
  *
  * Copyright 2013 CE Strake <strake888 at gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/renice.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/renice.html
 
 USE_RENICE(NEWTOY(renice, "<1gpun#|", TOYFLAG_USR|TOYFLAG_BIN))
 

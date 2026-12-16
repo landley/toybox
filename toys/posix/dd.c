@@ -3,7 +3,7 @@
  * Copyright 2013 Ashwini Kumar <ak.ashwini@gmail.com>
  * Copyright 2013 Kyungwan Han <asura321@gmail.com>
  *
- * See http://opengroup.org/onlinepubs/9699919799/utilities/dd.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/dd.html
  *
  * Deviations from posix: no conversions, no cbs=
  * TODO: seek=n with unseekable output? (Read output and... write it back?)

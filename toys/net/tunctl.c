@@ -2,7 +2,7 @@
  *
  * Copyright 2016 Rob Landley <rob@landley.net>
  *
- * See http://kernel.org/doc/Documentation/networking/tuntap.txt
+ * See https://kernel.org/doc/Documentation/networking/tuntap.txt
  *
  * This is useful for things like "kvm -netdev tap" and containers.
  * See https://landley.net/lxc/02-networking.html for example usage.

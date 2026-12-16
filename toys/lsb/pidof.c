@@ -3,7 +3,7 @@
  * Copyright 2012 Andreas Heck <aheck@gmx.de>
  * Copyright 2012 Elie De Brauwer <eliedebrauwer@gmail.com>
  *
- * http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/pidof.html
+ * See https://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/pidof.html
 
 USE_PIDOF(NEWTOY(pidof, "so:x", TOYFLAG_BIN))
 

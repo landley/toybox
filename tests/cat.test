@@ -11,9 +11,9 @@ testcmd - '- && echo yes' 'oneyes\n' '' one
 tsc '' 'file1 file2' 'one\ntwo\n'
 testcmd '' '- file1' 'zero\none\n' '' 'zero\n'
 testcmd '' 'file1 -' 'one\nzero\n' '' 'zero\n'
-testing 'file1 notfound file2' \
+tst 'file1 notfound file2' \
   'cat file1 notfound file2 2>stderr && echo ok ; cat stderr; rm stderr' \
-  'one\ntwo\ncat: notfound: No such file or directory\n' '' ''
+  'one\ntwo\ncat: notfound: No such file or directory\n'
 tsc binary '"$C" > file1 && cmp "$C" file1 && echo yes' 'yes\n'
 testcmd '- file1' '- file1 | diff -a -U 0 - file1 | tail -n 1' \
   '-hello\n' '' 'hello\n'

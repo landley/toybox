@@ -3,7 +3,7 @@
  * Copyright 2014 Kyung-su Kim <kaspyx@gmail.com>
  * Copyright 2014 Kyungwan Han <asura321@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/strings.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/strings.html
  *
  * Deviations from posix: we don't readahead to the end of the string to see
  * if it ends with NUL or newline before printing. Add -o. We always do -a

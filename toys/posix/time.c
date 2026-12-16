@@ -2,7 +2,7 @@
  *
  * Copyright 2013 Rob Landley <rob@landley.net>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/time.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/time.html
 
 USE_TIME(NEWTOY(time, "<1^pv[-pv]", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_MAYFORK))
 

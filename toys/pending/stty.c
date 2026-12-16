@@ -2,7 +2,7 @@
  *
  * Copyright 2017 The Android Open Source Project.
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/stty.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/stty.html
 
 USE_STTY(NEWTOY(stty, "?aF:g[!ag]", TOYFLAG_BIN))
 

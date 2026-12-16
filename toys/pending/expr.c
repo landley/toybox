@@ -3,20 +3,20 @@
  * Copyright 2016 Google Inc.
  * Copyright 2013 Daniel Verkamp <daniel@drv.nu>
  *
- * http://pubs.opengroup.org/onlinepubs/9699919799/utilities/expr.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/expr.html
  *
- * The web standard is incomplete (precedence grouping missing), see:
- * http://permalink.gmane.org/gmane.comp.standards.posix.austin.general/10141
+ * The web standard is incomplete (precedence grouping missing):
+ * See https://web.archive.org/web/20170904075912/http://permalink.gmane.org/gmane.comp.standards.posix.austin.general/10141
  *
  * eval_expr() uses the recursive "Precedence Climbing" algorithm:
  *
  * Clarke, Keith. "The top-down parsing of expressions." University of London.
  * Queen Mary College. Department of Computer Science and Statistics, 1986.
  *
- * http://www.antlr.org/papers/Clarke-expr-parsing-1986.pdf
+ * See https://www.antlr.org/papers/Clarke-expr-parsing-1986.pdf
  *
  * Nice explanation and Python implementation:
- * http://eli.thegreenplace.net/2012/08/02/parsing-expressions-by-precedence-climbing
+ * See https://eli.thegreenplace.net/2012/08/02/parsing-expressions-by-precedence-climbing
 
 USE_EXPR(NEWTOY(expr, 0, TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_ARGFAIL(2)))
 

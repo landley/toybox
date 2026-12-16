@@ -2,7 +2,7 @@
  *
  * Copyright 2013 CE Strake <strake888@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/nl.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/nl.html
  *
  * Deviations from posix: only one logical page (no -ip), no sections (-dfh),
  * add -E, support multiple FILE, -n output is long not int.

@@ -2,7 +2,7 @@
  *
  * Copyright 2023 Rob Landley <rob@landley.net>
  *
- * See http://opengroup.org/onlinepubs/9699919799/utilities/tsort.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/tsort.html
 
 USE_TSORT(NEWTOY(tsort, ">1", TOYFLAG_USR|TOYFLAG_BIN))
 

@@ -2,7 +2,7 @@
  *
  * Copyright 2016 The Android Open Source Project
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/file.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/file.html
 
 USE_FILE(NEWTOY(file, "<1b(brief)hLs[!hL]", TOYFLAG_USR|TOYFLAG_BIN))
 

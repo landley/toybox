@@ -2,7 +2,7 @@
  *
  * Copyright 2013 Erich Plondke <toybox@erich.wreck.org>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/uuencode.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/uuencode.html
 
 USE_UUENCODE(NEWTOY(uuencode, "<1>2m", TOYFLAG_USR|TOYFLAG_BIN))
 

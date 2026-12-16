@@ -2,7 +2,7 @@
  *
  * Copyright 2015 Rob Landley <rob@landley.net>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/ulimit.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/ulimit.html
  * And man prlimit(2).
  *
  * Deviations from posix: The units on -f are supposed to be 512 byte

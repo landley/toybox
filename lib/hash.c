@@ -2,8 +2,8 @@
  *
  * Copyright 2012, 2021 Rob Landley <rob@landley.net>
  *
- * See http://www.ietf.org/rfc/rfc1321.txt
- * and http://www.ietf.org/rfc/rfc4634.txt
+ * See https://www.ietf.org/rfc/rfc1321.txt
+ * and https://www.ietf.org/rfc/rfc4634.txt
  */
 
 #include "toys.h"

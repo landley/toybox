@@ -2,7 +2,7 @@
  *
  * Copyright 2012 Choubey Ji <warior.linux@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/touch.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/touch.html
  *
  * -f is ignored for BSD/macOS compatibility. busybox/coreutils also support
  * this, but only coreutils documents it in --help output.

@@ -3,7 +3,7 @@
  * Copyright 2014 Sandeep Sharma <sandeep.jack2756@gmail.com>
  * Copyright 2014 Kyungwan Han <asura321@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/printf.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/printf.html
  *
  * TODO: *m$ ala printf("%1$d:%2$.*3$d:%4$.*3$d\n", hour, min, precision, sec);
 

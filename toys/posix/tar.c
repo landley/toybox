@@ -3,14 +3,14 @@
  * Copyright 2014 Ashwini Kumar <ak.ashwini81@gmail.com>
  *
  * For the command, see
- *   http://pubs.opengroup.org/onlinepubs/007908799/xcu/tar.html
+ *   https://pubs.opengroup.org/onlinepubs/007908799/xcu/tar.html
  * For the modern file format, see
- *   http://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html#tag_20_92_13_06
+ *   https://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html#tag_20_92_13_06
  *   https://en.wikipedia.org/wiki/Tar_(computing)#File_format
  *   https://www.gnu.org/software/tar/manual/html_node/Tar-Internals.html
  *
  * For writing to external program
- * http://www.gnu.org/software/tar/manual/html_node/Writing-to-an-External-Program.html
+ * https://www.gnu.org/software/tar/manual/html_node/Writing-to-an-External-Program.html
  *
  * Toybox will never implement the "pax" command as a matter of policy.
  *

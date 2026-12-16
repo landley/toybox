@@ -3,7 +3,7 @@
  * Copyright 2013 Sandeep Sharma <sandeep.jack2756@gmail.com>
  * Copyright 2013 Kyungwan Han <asura321@gmail.com>
  *
- * No standard. See http://man7.org/linux/man-pages/man1/watch.1.html
+ * No standard. See https://man7.org/linux/man-pages/man1/watch.1.html
  *
  * TODO: trailing combining characters
 

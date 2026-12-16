@@ -2,8 +2,8 @@
  *
  * Copyright 2017 The Android Open Source Project
  *
- * See http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/gzip.html
- * GZIP RFC: http://www.ietf.org/rfc/rfc1952.txt
+ * See https://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/gzip.html
+ * GZIP RFC: https://www.ietf.org/rfc/rfc1952.txt
  *
  * TODO: qv --rsyncable
 

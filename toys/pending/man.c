@@ -2,7 +2,7 @@
  *
  * Copyright 2019 makepost <makepost@firemail.cc>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/man.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/man.html
 
 USE_MAN(NEWTOY(man, "k:M:", TOYFLAG_USR|TOYFLAG_BIN))
 

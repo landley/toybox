@@ -415,7 +415,7 @@ int posix_fallocate(int fd, off_t offset, off_t length)
 #endif
 
 // Signals required by POSIX 2008:
-// http://pubs.opengroup.org/onlinepubs/9699919799/basedefs/signal.h.html
+// https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/signal.h.html
 
 #define SIGNIFY(x) {SIG##x, #x}
 

@@ -2,10 +2,10 @@
  *
  * Copyright 2006, 2007 Rob Landley <rob@landley.net>
  *
- * See http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/dmesg.html
+ * See https://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/dmesg.html
  *
- * Linux 6.0 celebrates the 10th anniversary of this being in "testing":
- * http://kernel.org/doc/Documentation/ABI/testing/dev-kmsg
+ * Linux 7.0 celebrates the 14th anniversary of this being in "testing":
+ * See https://kernel.org/doc/Documentation/ABI/testing/dev-kmsg
 
 USE_DMESG(NEWTOY(dmesg, "w(follow)W(follow-new)CSTtrs#<1n#c[!Ttr][!Cc][!SWw]", TOYFLAG_BIN|TOYFLAG_LINEBUF))
 

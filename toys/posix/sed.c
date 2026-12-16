@@ -2,7 +2,7 @@
  *
  * Copyright 2014 Rob Landley <rob@landley.net>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/sed.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/sed.html
  *
  * xform See https://www.gnu.org/software/tar/manual/html_section/transform.html
  *

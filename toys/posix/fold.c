@@ -2,7 +2,7 @@
  *
  * Copyright 2023 Rob Landley <rob@landley.net>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/fold.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/fold.html
 
 USE_FOLD(NEWTOY(fold, "bsw#<1=80", TOYFLAG_USR|TOYFLAG_BIN))
 

@@ -2,7 +2,7 @@
  *
  * Copyright 2013 CE Strake <strake888 at gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/grep.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/grep.html
  *
  * Posix doesn't even specify -r: too many deviations to document.
  * TODO: -i is only ascii case insensitive, not unicode.

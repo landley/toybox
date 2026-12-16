@@ -2,7 +2,7 @@
  *
  * Copyright 2014 Bertold Van den Bergh <vandenbergh@bertold.org>
  *
- * see http://man7.org/linux/man-pages/man8/partprobe.8.html
+ * See https://man7.org/linux/man-pages/man8/partprobe.8.html
 
 USE_PARTPROBE(NEWTOY(partprobe, "<1", TOYFLAG_SBIN))
 

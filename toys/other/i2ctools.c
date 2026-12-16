@@ -2,7 +2,7 @@
  *
  * Copyright 2018 The Android Open Source Project
  *
- * https://www.kernel.org/doc/Documentation/i2c/
+ * See https://www.kernel.org/doc/Documentation/i2c/
  *
  * Note: -y must have the same value in each toy for `confirm`.
  *

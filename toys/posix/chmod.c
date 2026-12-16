@@ -2,7 +2,7 @@
  *
  * Copyright 2012 Rob Landley <rob@landley.net>
  *
- * See http://opengroup.org/onlinepubs/9699919799/utilities/chmod.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/chmod.html
  *
  * Deviations from posix: -cfv
 

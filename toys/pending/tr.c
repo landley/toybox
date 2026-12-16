@@ -2,7 +2,7 @@
  *
  * Copyright 2014 Sandeep Sharma <sandeep.jack2756@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/tr.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/tr.html
  * TODO: -a (ascii)
 
 USE_TR(NEWTOY(tr, "^<1>2Ccstd[+cC]", TOYFLAG_USR|TOYFLAG_BIN))

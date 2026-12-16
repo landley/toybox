@@ -2,7 +2,7 @@
  *
  * Copyright 2014 Sandeep Sharma <sandeep.jack2756@gmail.com>
  *
- * see http://pubs.opengroup.org/onlinepubs/9699919799/utilities/ipcs.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/ipcs.html
 
 USE_IPCS(NEWTOY(ipcs, "acptulsqmi#", TOYFLAG_USR|TOYFLAG_BIN))
 

@@ -2,7 +2,7 @@
  *
  * Copyright 2013 Rob Landley <rob@landley.net>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/split.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/split.html
  *
  * Standard does not cover permissions on output file
 

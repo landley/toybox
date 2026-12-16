@@ -2,7 +2,7 @@
  *
  * Copyright 2012 Jonathan Clairembault <jonathan at clairembault dot fr>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/expand.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/expand.html
 
 USE_EXPAND(NEWTOY(expand, "t*", TOYFLAG_USR|TOYFLAG_BIN))
 

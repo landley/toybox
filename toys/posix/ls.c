@@ -3,7 +3,7 @@
  * Copyright 2012 Andre Renaud <andre@bluewatersys.com>
  * Copyright 2012 Rob Landley <rob@landley.net>
  *
- * See http://opengroup.org/onlinepubs/9699919799/utilities/ls.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/ls.html
  *
  * Deviations from posix:
  *   add -b (as default instead of -q: -b is unambiguous without collisions)

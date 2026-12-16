@@ -2,12 +2,12 @@
  *
  * Copyright 2006 Rob Landley <rob@landley.net>
  *
- * This shell aims for bash compatibility. The bash man page is at:
- * http://man7.org/linux/man-pages/man1/bash.1.html
+ * This shell aims for bash compatibility:
+ * See https://man7.org/linux/man-pages/man1/bash.1.html
  *
- * The POSIX-2008/SUSv4 shell spec is at:
- * http://opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html
- * and http://opengroup.org/onlinepubs/9699919799/utilities/sh.html
+ * Which is mostly extensions of posix:
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html
+ * and https://pubs.opengroup.org/onlinepubs/9699919799/utilities/sh.html
  *
  * deviations from posix: don't care about $LANG or $LC_ALL
  * deviations from bash:

@@ -2,7 +2,7 @@
  *
  * Copyright 2004, 2008 Rob Landley <rob@landley.net>
  *
- * See http://opengroup.org/onlinepubs/007904975/utilities/sort.html
+ * See https://pubs.opengroup.org/onlinepubs/007904975/utilities/sort.html
  *
  * Deviations from POSIX: Lots.
  * We invented -x

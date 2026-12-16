@@ -2,7 +2,7 @@
  *
  * Copyright 2006 Rob Landley <rob@landley.net>
  *
- * See http://opengroup.org/onlinepubs/9699919799/utilities/cat.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/cat.html
 
 USE_CAT(NEWTOY(cat, "uvte", TOYFLAG_BIN))
 

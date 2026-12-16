@@ -2,7 +2,7 @@
  *
  * Copyright 2018 Gavin D. Howard <yzena.tech@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/bc.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/bc.html
 
 USE_BC(NEWTOY(bc, "i(interactive)l(mathlib)q(quiet)s(standard)w(warn)", TOYFLAG_USR|TOYFLAG_BIN))
 

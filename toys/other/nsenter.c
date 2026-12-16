@@ -2,13 +2,13 @@
  *
  * Copyright 2014 Andy Lutomirski <luto@amacapital.net>
  *
- * See http://man7.org/linux/man-pages/man1/nsenter.1.html
+ * See https://man7.org/linux/man-pages/man1/nsenter.1.html
  *
  * unshare.c - run command in new context
  *
  * Copyright 2011 Rob Landley <rob@landley.net>
  *
- * See http://man7.org/linux/man-pages/man1/unshare.1.html
+ * See https://man7.org/linux/man-pages/man1/unshare.1.html
  *
 
 // Note: flags go in same order (right to left) for shared subset

@@ -2,7 +2,7 @@
  *
  * Copyright 2020 Patrick Oppenlander <patrick.oppenlander@gmail.com>
  *
- * See http://man7.org/linux/man-pages/man8/blkdiscard.8.html
+ * See https://man7.org/linux/man-pages/man8/blkdiscard.8.html
  *
  * The -v and -p options are not supported.
  * Size parsing does not match util-linux where MB, GB, TB are multiples of

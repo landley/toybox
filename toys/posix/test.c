@@ -2,7 +2,7 @@
  *
  * Copyright 2018 Rob Landley <rob@landley.net>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/test.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/test.html
  *
  * Deviations from posix: -k, [[ < > =~ ]]
 

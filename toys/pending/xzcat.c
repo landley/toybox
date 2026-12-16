@@ -5,7 +5,7 @@
  * You can do whatever you want with this file.
  * Modified for toybox by Isaac Dunham
  *
- * See http://tukaani.org/xz/xz-file-format.txt
+ * See https://tukaani.org/xz/xz-file-format.txt
  *
 USE_XZCAT(NEWTOY(xzcat, NULL, TOYFLAG_USR|TOYFLAG_BIN))
 

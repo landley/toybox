@@ -2,7 +2,7 @@
  *
  * Copyright 2013 Ilya Kuzmich <ilya.kuzmich@gmail.com>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/logger.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/logger.html
  *
  * Deviations from posix: specified manner and format, defined implementation.
 

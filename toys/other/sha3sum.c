@@ -2,9 +2,9 @@
  *
  * Copyright 2014 David Leon Gil <coruus@gmail.com>
  *
- * https://keccak.team/files/Keccak-reference-3.0.pdf
- * https://csrc.nist.gov/publications/detail/fips/202/final
- * https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-185.pdf
+ * See https://keccak.team/files/Keccak-reference-3.0.pdf
+ * and https://csrc.nist.gov/publications/detail/fips/202/final
+ * and https://nvlpubs.nist.gov/nistpubs/specialpublications/nist.sp.800-185.pdf
 
 USE_SHA3SUM(NEWTOY(sha3sum, "bSa#<128>512=224", TOYFLAG_USR|TOYFLAG_BIN))
 

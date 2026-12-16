@@ -510,8 +510,7 @@ static int read_bunzip_data(struct bunzip_data *bd)
 // Returns len ? bytes written : 0.  Notice all errors are negative #'s.
 //
 // Burrows-wheeler transform is described at:
-// http://dogma.net/markn/articles/bwt/bwt.htm
-// http://marknelson.us/1996/09/01/bwt/
+// https://web.archive.org/web/20210828042410/https://marknelson.us/posts/1996/09/01/bwt.html
 
 static int write_bunzip_data(struct bunzip_data *bd, struct bwdata *bw,
   int out_fd, char *outbuf, int len)

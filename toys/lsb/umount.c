@@ -2,7 +2,7 @@
  *
  * Copyright 2012 Rob Landley <rob@landley.net>
  *
- * See http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/umount.html
+ * See https://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/umount.html
  *
  * Note: -n (/etc/mtab) is obsolete, /proc/mounts replaced it. Neither chroot
  * nor per-process mount namespaces can work sanely with mtab. The kernel

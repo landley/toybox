@@ -45,14 +45,15 @@ testcmd 'set CPU list to last' \
 
 # CPU list -> CPU list
 skipnot [ $CPUS -gt 5 ]
-testcmd 'even CPU list' \
+# TODO this and the next toyonly can go when util-linux change get to distros
+toyonly testcmd 'even CPU list' \
   '-c $(seq -s, 0 2 $CPUS) taskset -pc $BASHPID | sed "s/.*: //"' \
   "0-$((($CPUS-1)&~1)):2\n" '' ''
 
 # Prints as 0,1-5:2, not 0,1,3,5, since 1 not consumed as part of a
 # range starting at 0.
 skipnot [ $CPUS -gt 5 ]
-testcmd 'CPU list printing not greedy' \
+toyonly testcmd 'CPU list printing not greedy' \
   '-c 0,1-5:2 taskset -pc $BASHPID | sed "s/.*: //"' '0,1-5:2\n' '' ''
 
 testcmd "long mask doesn't segfault" \

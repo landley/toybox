@@ -2,7 +2,7 @@
  *
  * Copyright 2019 The Android Open Source Project
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/nm.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/nm.html
 
 USE_READELF(NEWTOY(readelf, "<1(dyn-syms)Aadehlnp:SsWx:", TOYFLAG_USR|TOYFLAG_BIN))
 

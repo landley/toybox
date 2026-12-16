@@ -2,7 +2,7 @@
  *
  * Copyright 2013 CE Strake <strake888@gmail.com>
  *
- * See http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/su.html
+ * See https://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/su.html
  * TODO: log su attempts
  * TODO: suid support
  * Supports undocumented compatibility options: -m synonym for -p, - for -l

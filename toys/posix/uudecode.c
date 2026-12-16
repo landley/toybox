@@ -2,7 +2,7 @@
  *
  * Copyright 2013 Erich Plondke <toybox@erich.wreck.org>
  *
- * See http://pubs.opengroup.org/onlinepubs/9699919799/utilities/uudecode.html
+ * See https://pubs.opengroup.org/onlinepubs/9699919799/utilities/uudecode.html
 
 USE_UUDECODE(NEWTOY(uudecode, ">1o:", TOYFLAG_USR|TOYFLAG_BIN|TOYFLAG_UMASK))
 

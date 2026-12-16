@@ -34,23 +34,22 @@ for U in $(seq 0 7); do for G in 0 3 6; do for O in 0 7; do for T in dir file; d
     mkdir dir
     D=d
   fi
-  testcmd "$U$G$O $T" "$U$G$O $T && ls -ld $T | cut -d' ' -f 1" \
-    "${D}$(num2perm $U$G$O)\n" "" ""
+  tsc "$U$G$O $T" "$U$G$O $T && ls -ld $T | cut -d' ' -f 1" \
+    "${D}$(num2perm $U$G$O)\n"
 done; done; done; done
 unset U G O T D
 
 rm -rf dir file && mkdir dir && touch file 640
-testcmd "750 dir 640 file" "750 dir 640 file &&
-  ls -ld 640 dir file | cut -d' ' -f 1 | cut -d. -f 1" \
-  "-rwxr-x---\ndrwxr-x---\n-rwxr-x---\n" "" ""
+tsc '750 dir 640 file' '750 dir 640 file &&
+  ls -ld 640 dir file | cut -d\  -f 1 | cut -d. -f 1' \
+  '-rwxr-x---\ndrwxr-x---\n-rwxr-x---\n'
 
 chtest()
 {
   chmod -fR 700 dir file
   rm -rf dir file && mkdir dir && touch file
-  testcmd "$1 dir file" \
-    "$1 dir file && ls -ld dir file | cut -d' ' -f 1 | cut -d. -f 1" \
-    "$2" "" ""
+  tsc "$1 dir file" \
+    "$1 dir file && ls -ld dir file | cut -d' ' -f 1 | cut -d. -f 1" "$2"
 }
 
 chtest 666 "drw-rw-rw-\n-rw-rw-rw-\n"
@@ -116,24 +115,24 @@ chtest u+rwX-s,g+rX-ws,o+rX-wt "drwxr-xr-x\n-rw-r--r--\n"
 chtest u+rwX,u-s,g+rX,g-ws,o+rX,o-wt "drwxr-xr-x\n-rw-r--r--\n"
 
 # (chtest starts off with a directory that's +x...)
-testing "+X" \
-  "mkdir -m 000 Xd && touch Xf && chmod +X Xd Xf && ls -ld Xd Xf | cut -d' ' -f 1" \
-  "d--x--x--x\n-rw-r--r--\n" "" ""
+tst +X \
+  'mkdir -m 000 Xd && touch Xf && chmod +X Xd Xf && ls -ld Xd Xf | cut -d\  -f 1' \
+  'd--x--x--x\n-rw-r--r--\n'
 
 mkdir foo
 ln -s bar foo/baz
 # If you explicitly ask us, we'll try (and fail) to chmod a symlink.
-testcmd "-R symlink arg" '-R 750 foo/baz 2>/dev/null; echo $?' "1\n" "" ""
+tsc '-R symlink arg' '-R 750 foo/baz 2>/dev/null; echo $?' '1\n'
 # If you only imply that you might want us to do that, we'll skip it.
-testcmd "-R symlink recurse" '-R 750 foo; echo $?' "0\n" "" ""
+tsc '-R symlink recurse' '-R 750 foo; echo $?' '0\n'
 touch one
-testcmd '-c' '-c u+x one && chmod -c u+x one && chmod -c u+x one' \
-  "mode of 'one' changed from 0644 (rw-r--r--) to 0744 (rwxr--r--)\n" "" ""
+tsc -c '-c u+x one && chmod -c u+x one && chmod -c u+x one' \
+  "mode of 'one' changed from 0644 (rw-r--r--) to 0744 (rwxr--r--)\n"
 rm one; touch one
-testcmd '-v' '-v u+x one && chmod -v u+x one && chmod -v u+x one' \
+tsc -v '-v u+x one && chmod -v u+x one && chmod -v u+x one' \
   "mode of 'one' changed from 0644 (rw-r--r--) to 0744 (rwxr--r--)
 mode of 'one' retained as 0744 (rwxr--r--)
-mode of 'one' retained as 0744 (rwxr--r--)\n" "" ""
+mode of 'one' retained as 0744 (rwxr--r--)\n"
 
 # Removing test files for cleanup purpose
 rm -rf dir file

@@ -4,8 +4,8 @@
  * Copyright 2015 Frontier Silicon Ltd.
  *
  * see https://www.kernel.org/doc/Documentation/early-userspace/buffer-format.txt
- * and http://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/cpio.html
- * and http://pubs.opengroup.org/onlinepubs/7908799/xcu/cpio.html
+ * and https://refspecs.linuxfoundation.org/LSB_4.1.0/LSB-Core-generic/LSB-Core-generic/cpio.html
+ * and https://pubs.opengroup.org/onlinepubs/7908799/xcu/cpio.html
  *
  * Yes, that's SUSv2, newer versions removed it, but RPM and initramfs use
  * this archive format. We implement (only) the modern "-H newc" variant which
