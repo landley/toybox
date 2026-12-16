@@ -3536,6 +3536,11 @@ if (DEBUG) dprintf(2, "%d %p(%d) %s word=%.*s\n", getpid(), pl, pl ? pl->type : 
 
     // Do we need to request another line to finish word (find ending quote)?
     if (!end) {
+      if (!line) {
+        s = start;
+        goto flush;
+      }
+
       // Save unparsed bit of this line, we'll need to re-parse it.
       if (*start=='\\' && (!start[1] || start[1]=='\n')) start++;
       arg_add(arg, memmove(line, start, strlen(start)+1));

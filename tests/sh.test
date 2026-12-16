@@ -75,6 +75,9 @@ testcmd 'syntax' '-c "if true; then echo hello | fi" 2>/dev/null || echo x'\
   'x\n' '' ''
 testcmd 'syntax2' '-c "for;i 0" 2>&1 | { grep -qi syntax && echo yes; }' \
   'yes\n' '' ''
+testcmd 'syntax3' "-c 'echo \"hello' 2>err; echo \$?; grep -o 'line 1:' err" \
+  '2\nline 1:\n' '' ''
+rm -f err
 # Without the \n\n bash 5 emits SHLVL=0
 testing 'default exports' "env -i $C --noprofile --norc -c \$'env\n\n' | sort" \
   "PWD=$(pwd)\nSHLVL=1\n_=$(which env)\n" "" ""
