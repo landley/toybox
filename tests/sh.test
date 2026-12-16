@@ -893,7 +893,12 @@ $BROKEN testing 'path logic continues to find +x but REMEMBERS failure' \
   'hello\nline 2: sub1/hello: Permission denied\n' '' ''
 rm -rf sub1 sub2
 
-# builtins
+testing 'if/elif/else/fi' \
+  'for i in three two one none; do if [ $i = one ]; then echo one
+  elif [ $i = two ]; then echo two; elif [ $i = three ]; then echo three
+  else echo four; fi; done' 'three\ntwo\none\nfour\n' '' ''
+
+#######################  builtins  #########################
 
 shxpect 'alias' I$'alias abc=whoami\n' E"$P" I$'abc\n' O"$USER"$'\n'
 shxpect 'alias recursion' I$'alias echo="abc 123" abc="echo 456"\n' E"$P" \

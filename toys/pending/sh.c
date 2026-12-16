@@ -4391,11 +4391,15 @@ if (DEBUG) dprintf(2, "%d s=%s ss=%s ctl=%s type=%d pl=%p ff=%p\n", getpid(), (T
 do_then:
         TT.ff->blk->run = TT.ff->blk->run && !toys.exitval;
         toys.exitval = 0;
-      } else if (!strcmp(s, "else") || !strcmp(s, "elif"))
+      } else if (!strcmp(s, "else") || !strcmp(s, "elif")) {
+        if (TT.ff->blk->run) {
+          TT.ff->pl = TT.ff->blk->start->end;
+          continue;
+        }
         TT.ff->blk->run = !TT.ff->blk->run;
 
       // Loop
-      else if (!strcmp(s, "do")) {
+      } else if (!strcmp(s, "do")) {
         struct sh_blockstack *blk = TT.ff->blk;
 
         ss = *blk->start->arg->v;
